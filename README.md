@@ -1,6 +1,14 @@
 # The Grandmasters Capstone
 
-An RFID chessboard, a chess engine written in C, and two Raspberry Pis that drive CRT displays. The presentation shows how the engine searches, how the board reads pieces, and how the input and VGA hardware work. The project was built for ECE 453 at UW–Madison by Andrew Miner, Jacob Morris, Miles Sierra, and Caedmon Swanson.
+An RFID chessboard with a hand-coded chess engine and two Raspberry Pis that drive CRT displays. The presentation shows how the engine searches, how the board reads pieces, and how the input and VGA hardware work. The project was built for ECE 453 at UW–Madison by Andrew Miner, Jacob Morris, Miles Sierra, and Caedmon Swanson.
+
+## Hand-coded chess engine
+
+Caedmon Swanson wrote the engine in C. It chooses the computer's moves in games on the RFID board, and its search data drives the presentation's 3D tree.
+
+- Board state, chess rules, and legal move generation. [`chess.c`](demo_phase2_RPI5/chess.c)
+- Move selection with minimax, alpha-beta pruning, and iterative deepening. [`search.c`](demo_phase2_RPI5/search.c)
+- Piece values and positional weights used to evaluate the board. [`piece_tables.c`](demo_phase2_RPI5/piece_tables.c)
 
 ## Browse the project
 
