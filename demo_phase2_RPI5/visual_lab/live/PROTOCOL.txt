@@ -1,0 +1,197 @@
+LIVE PRESENTATION GAME / LOCAL WORKER
+
+Viewer command:
+  build/live_game_worker --session DIR --depth 10 --time-ms 40000 --sf-ms 500 --defer-commit
+
+A new worker starts the normal initial position, our bot White, Stockfish Black.
+The worker uses the existing instrumented pc_tb_killer_TT_ID_PV_SEE search and
+the real Stockfish executable from opponents/vendor/stockfish-17.1/stockfish.
+Override the executable with --stockfish or LAB_STOCKFISH; PATH/Homebrew/system
+locations are fallbacks. No prerecorded game is substituted on startup failure.
+
+Stockfish receives UCI_LimitStrength=true and UCI_Elo=2000. Its handshake must
+advertise both options and a range containing 2000. This is a strength setting,
+not a measured rating of either bot. Existing UCI helper uses one thread and
+16 MiB hash, no pondering. Official option explanation:
+https://official-stockfish.github.io/docs/stockfish-wiki/Stockfish-FAQ.html
+
+The parent worker owns the game and opponent. A disposable child runs each own
+search. The normal search deadline is 40s, maximum depth 10. A parent watchdog
+stops an unfinished search at search_ms+10s (default 50s); only the fully completed
+iteration's legal first PV move may be committed. Partial-iteration scores/moves
+are never used. Both processes are separate from the renderer. Parent death or
+cancellation terminates the search child and closes/reaps the UCI opponent.
+
+The viewer enables --defer-commit. If search finishes before presentation,
+the worker publishes search_finished=1 while remaining SEARCHING, with no move
+played and committed_depth=0. It waits for the viewer's explicit finish request.
+This also lets startup accept a search that genuinely finished below depth 6.
+Standalone callers that omit the flag retain automatic commitment on completion.
+
+The viewer may end the current search with lab_live_finish(session, turn, depth).
+Depth zero commits the latest fully completed iteration after the child stops;
+a positive depth preserves that exact completed selection even when a deeper
+iteration exists. Unavailable positive depths fall back to the latest result.
+A request before min(6, configured maximum depth) queues until that startup
+depth is complete, or the engine finishes sooner. The manager stops the child
+before rereading the final atomic snapshot; incomplete iterations are discarded.
+committed_depth identifies the played move independently from completed_depth,
+so all completed traces remain immutable and available for replay. The worker
+publishes OPPONENT immediately after committing, then obtains Stockfish's reply.
+Finish requests are scoped to one turn. Old/future turns are ignored, and
+repeating a completed turn's finish request never plays additional moves.
+
+ONE SEARCH (--search): PLAY MODE, THE VISITOR'S GAME, THE STORED SEARCH
+  build/live_game_worker --session DIR --search "UCI MOVES" [--depth 1..16 --time-ms T
+                         --capacity C --bot NAME]
+
+One search of the position after MOVES (UCI from the initial position; "" for the
+start; a game from a set-up position as "fen <FEN> moves <UCI>"), in the worker's
+own process, without Stockfish, published as turn 0 exactly like a game turn. The
+bot is the side to move; the other side is named "Player". When the search ends its
+move is published (phase OPPONENT, search_finished=1, own_uci, own_san) and the
+worker waits until it is stopped. SIGTERM ends it at once, also mid-search. T is at
+most 99000 ms. The talk's visitor's game (visual_lab/play/bot_search.c) asks for
+the smallest recording the worker accepts, --capacity 16384: nobody reads its depth
+files, but a completed depth reaches state.bin only through the recorder.
+
+--bot NAME chooses the bot, in every mode: one of the eight of
+visual_lab/play/play_bots.c (all the BotInterface functions of search.c). The three
+iterative-deepening ones stop at their time limit (--time-ms) or at --depth:
+  pc_tb_killer_TT_ID_PV_SEE   (the default)
+  pc_tb_MVV_LVA_TT_ID_PV_SEE
+  pc_tb_MVV_LVA_q_TT_ID_PV
+The five fixed-depth ones (pc_tb_MVV_LVA_q_TT, pc_tb_MVV_LVA_q, pc_tb_MVV_LVA,
+pc_tb_base, bot_v1) have no time limit: in --search mode they are searched at depth
+1, 2, ... up to --depth, each a whole search of its own, each published, however
+long it takes (--time-ms is not used; the visitor's game sets no watchdog for them,
+bot_search.c). Any other name ends the worker with status 2 and one line on stderr.
+
+State version 4 (2026-12-09): LabLiveState holds LAB_LIVE_DEPTH = 16 depths (version
+3 held 10). A version 3 state.bin (a stored search recorded before) is still read:
+live_io.c widens it, the depths it never had empty. The old play mode keeps --depth 10
+(LAB_LIVE_SHOW_DEPTH); the old live show takes its depth from its settings, as before.
+
+progress.txt (--search only): the engine's running count between two published
+depths, which state.bin cannot show (it is published when a depth starts and when
+one completes, nothing in between). One line:
+  nodes seconds working_depth completed_depth
+nodes is SearchContext.nodes_visited, the main search's count (quiescence nodes are
+not in it), cumulative over the depths of this search; seconds since the search
+started, by the worker's clock; then current_iteration_depth and
+completed_iteration_depth. It is written from inside the search, by the profiling
+hook that already runs every 16,384 instrumented calls (measured on the Mac: every
+0.30 to 0.38 ms with the default bot, 1.15 ms with pc_tb_MVV_LVA_q_TT_ID_PV, 1.38 ms
+with pc_tb_MVV_LVA_TT_ID_PV_SEE), at most every 0.1 s, and once more when the search
+has ended (the whole search's count). The file is replaced whole by rename, without
+fsync. Reading it changes nothing.
+
+FILES
+  request.txt                    unsigned next-turn index plus newline
+  finish.txt                     turn index and requested depth (0 = latest)
+  state.bin                      atomic current LabLiveState (native ABI)
+  progress.txt                   --search: running count (above)
+  worker.log                     the worker's stdout and stderr (written by its starter)
+  turn-000000/state.bin           cached state of that turn
+  turn-000000/depth-01.tsv        immutable completed iteration geometry
+  ...depth-16.tsv
+  stockfish.log                  opponent stderr
+
+Turn 0 is the first White search. A turn covers White search/move followed by
+one Black reply. After READY, the worker waits; no more game moves happen until
+request.txt asks for exactly current turn +1. Older/cached requests do not rewind
+or replay moves. The viewer handles replay from retained files. A new process
+and session starts a new game. Terminal games remain idle; next-turn requests
+then return an explicit error. Source boards and legal PVs exist separately:
+  root_board       before White search
+  after_our_board  after White commits its last completed iteration
+  final_board      after Stockfish's reply (or after a mating White move)
+reply_from/to and reply_SAN identify the physical-board scan's changed piece.
+
+Every publication writes a temporary file, fsyncs, then renames. An iteration
+becomes available only after its trace is complete and fingerprinted. Readers
+validate magic/version/sizeof, status/depth/PV bounds, NUL-terminated strings,
+ASCII pieces/kings and move endpoints. Failed reads leave the caller unchanged.
+This binary struct is local process data, NOT an Ethernet protocol.
+
+GEOMETRY AND COUNTERS
+The optional trace observer reuses one recording buffer per completed iteration
+(--capacity, default 500,000 records on the Pi 5 and 1,000,000 on a Mac; the presentation passes the knob
+live.capacity of config/quality.conf, at most 1,371,428 so that seven full depths fit the
+loader's 9,600,000 nodes; a file may hold at most 8,000,000);
+ordinary make tree and fixture exports do not enable this mode. The buffer keeps
+an even sample of the whole search (tree_view/trace.c, "Live recording"): every
+expansion (a node the engine generated moves for) has a key from a Weyl sequence
+over the expansions of its ply and its children are recorded only if that key is
+below the ply's rate. When the buffer fills, the rate of the ply holding the most
+records is cut by a quarter (repeatedly, until about 80 % would remain) and the
+buffer is compacted in place, dropping every recorded expansion whose key is no
+longer below its ply's rate with its subtree. Rates only fall, so each file is
+exactly the sample its final rates select: every expansion of a ply had the same
+chance to be kept, wherever and whenever the engine reached it, and deep plies
+end up with similar record counts while shallow plies are complete (plies 0-1 are
+never thinned). Rates carry over between iterations. The sample depends only on
+the engine's own order of expansions (deterministic).
+An expansion retains its complete legal sibling set or none of it; it never
+samples a few siblings and changes the renderer's equal territories. A recorded
+expansion's ancestors are always recorded. A node the engine expanded whose
+children were left out carries TREE_FULL (32).
+Quiescence (Quiesce, Delta_Quiesce, SEE_Quiesce, hooked by instrument.py): a main
+leaf's own call is that leaf; every deeper call is a child node, recorded with the
+moves quiescence tries after its capture filter and ordering (all or none). These
+nodes carry TREE_QS (64) and lie deeper than the iteration's depth; TREE_Q (1)
+marks every node whose value came from quiescence (the leaf that called it and the
+quiescence nodes). They have their own rates and at most 30 % of the records; a
+quiescence node never becomes its parent's best_child, so the PV stays the
+engine's line. LAB_TREE_QUIESCENCE=0 records none. Captures quiescence rejected
+by SEE (or a delta test) were never entered: they finish as PRUNED, like skipped
+siblings. Files contain plies up to 64 (deeper quiescence is not recorded).
+A separate 8192-record reserve within the same buffer protects actual returned
+PV paths and their legal alternatives.
+For a PV node whose children were not retained, legal alternatives are retained
+with WAITING and TREE_FULL (unknown verdict), never invented visited/pruned/TT
+flags. Renderer should show these as unclassified candidates. Subtrees beyond
+the sample are absent. No handwritten search/evaluation/order/pruning algorithms
+were changed (the bench below gives identical node counts with and without it).
+Beside each depth-NN.tsv the worker writes depth-NN.tsv.sample (not part of the
+fingerprinted contract): per ply the engine's nodes and expansions, the recorded
+expansions, rates and records (main and quiescence), and per root move its
+records and engine nodes.
+Measurement: live_game_worker --session DIR --bench "UCI MOVES" [--no-trace]
+runs one search of that position without Stockfish (turn 0 of DIR);
+build/live_load_bench DIR [TURN] times the presentation loader's parse and
+layout of each depth (make build/live_load_bench).
+
+Rows use the existing TSV columns:
+  id parent ply iteration status flags score best_child san
+IDs are contiguous from 1 within each file; root is 1 and iteration is the actual
+depth. The viewer merges files by offsetting parent/best IDs. best_child always
+names an actual direct child. FNV-1a64 of the exact file matches metadata.
+LabLiveIteration.candidates/visited/skipped are geometry-record counts.
+LabLiveIteration.stats contains real engine counters across completed iterative
+depths, including branches omitted from rendering. Never substitute geometry
+counts for total search effort. Actual PV UCI/SAN and all legal board states are
+in the metadata and remain usable independently of geometry truncation.
+
+VALIDATION
+visual_lab/live/check.c runs two real turns against Stockfish 2000, validates
+every PV/board, trace IDs/links/counts/fingerprints, idle/cached turn consistency,
+malformed snapshots, cancellation, and missing-opponent failure.
+It can also validate an existing opening session via its directory argument.
+The --game option validates a complete fast game and refusal to advance past
+its terminal result. A real 72-ply game ended in checkmate and passed. A forced
+watchdog check stopped the search child in depth 6; after the deadline the
+manager discarded it, played the completed depth-5 move and a legal reply.
+The --finish check queues a request before depth 6, checks duplicate/stale/future
+turn isolation, then sends finish requests while the actual search child is
+SIGSTOP'd in depths 7 and 9. Measured commitment latency was 13-25ms, and the
+real Stockfish 500ms reply completed after 509-530ms. Both exact depth-6 and
+latest depth-8 selection preserved all completed traces and passed legal replay.
+It also verifies deferred natural completion leaves the board unchanged, exact
+selection after completion, a configured maximum below 6, and a queued request
+when a 1ms budget finishes below 6.
+An actual default 40s/depth-10 opening run on this laptop completed depth 10 in
+22.162s: 28,366,574 engine nodes, 211,716 deepest geometry records; PV changed
+from Nf3 at depth 7 to e4 at depth 8. White played e4, Stockfish replied e6. These
+measured
+timings include recording work and are not a Pi benchmark or an animation clock.

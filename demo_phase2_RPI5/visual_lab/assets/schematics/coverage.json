@@ -1,0 +1,278 @@
+{
+  "rfid": [
+    {
+      "source": "RFID Chess Squares/Top.SchDoc",
+      "vectors": {
+        "R": 15,
+        "L": 681,
+        "T": 164
+      },
+      "omitted": {
+        "embedded image / logo": 1
+      }
+    },
+    {
+      "source": "RFID Chess Squares/01-Revision_History_and_Contents.SchDoc",
+      "vectors": {
+        "T": 32,
+        "L": 7,
+        "R": 2
+      },
+      "omitted": {
+        "embedded image / logo": 3
+      }
+    },
+    {
+      "source": "RFID Chess Squares/1_to_4_Demultiplexer.SchDoc",
+      "vectors": {
+        "R": 10,
+        "T": 75,
+        "L": 75,
+        "E": 2
+      },
+      "omitted": {}
+    },
+    {
+      "source": "RFID Chess Squares/Antenna.SchDoc",
+      "vectors": {
+        "L": 1311,
+        "T": 108,
+        "R": 7,
+        "E": 15
+      },
+      "omitted": {}
+    },
+    {
+      "source": "RFID Chess Squares/Connector.SchDoc",
+      "vectors": {
+        "L": 7609,
+        "T": 173,
+        "R": 9,
+        "E": 15
+      },
+      "omitted": {
+        "embedded image / logo": 4
+      }
+    },
+    {
+      "source": "RFID Chess Squares/EMC_Filter.SchDoc",
+      "vectors": {
+        "L": 529,
+        "T": 35,
+        "R": 6,
+        "E": 5
+      },
+      "omitted": {}
+    },
+    {
+      "source": "RFID Chess Squares/IO_Expander.SchDoc",
+      "vectors": {
+        "R": 11,
+        "L": 197,
+        "T": 84,
+        "E": 5
+      },
+      "omitted": {}
+    },
+    {
+      "source": "RFID Chess Squares/LED_Array.SchDoc",
+      "vectors": {
+        "T": 50,
+        "L": 334,
+        "R": 1,
+        "E": 7
+      },
+      "omitted": {}
+    },
+    {
+      "source": "RFID Chess Squares/RFID_IC.SchDoc",
+      "vectors": {
+        "R": 10,
+        "L": 345,
+        "T": 165,
+        "E": 24
+      },
+      "omitted": {}
+    }
+  ],
+  "chessboard": [
+    {
+      "source": "Chessboard-Control-Board/Top.SchDoc",
+      "vectors": {
+        "R": 8,
+        "L": 30,
+        "T": 42
+      },
+      "omitted": {}
+    },
+    {
+      "source": "Chessboard-Control-Board/01-Mechanical-Power.SchDoc",
+      "vectors": {
+        "L": 757,
+        "T": 13,
+        "E": 3
+      },
+      "omitted": {}
+    },
+    {
+      "source": "Chessboard-Control-Board/Board Breakout.SchDoc",
+      "vectors": {
+        "T": 96,
+        "L": 3716,
+        "R": 4,
+        "E": 13
+      },
+      "omitted": {}
+    },
+    {
+      "source": "Chessboard-Control-Board/Ethernet Power.SchDoc",
+      "vectors": {
+        "L": 3200,
+        "T": 90,
+        "E": 52
+      },
+      "omitted": {
+        "embedded image / logo": 4,
+        "Bezier adornment": 4
+      }
+    },
+    {
+      "source": "Chessboard-Control-Board/Ethernet SPI.SchDoc",
+      "vectors": {
+        "L": 756,
+        "T": 20,
+        "E": 8,
+        "R": 1
+      },
+      "omitted": {
+        "embedded image / logo": 1
+      }
+    },
+    {
+      "source": "Chessboard-Control-Board/MCU-Setup.SchDoc",
+      "vectors": {
+        "R": 23,
+        "L": 1577,
+        "T": 544,
+        "E": 57
+      },
+      "omitted": {
+        "embedded image / logo": 1
+      }
+    }
+  ],
+  "sensor": [
+    {
+      "source": "Sensor-Board-Control-Board/01-Mechanical-Power.SchDoc",
+      "vectors": {
+        "L": 1816,
+        "T": 62,
+        "E": 19
+      },
+      "omitted": {
+        "embedded image / logo": 1,
+        "Bezier adornment": 3
+      }
+    },
+    {
+      "source": "Sensor-Board-Control-Board/02-MCU-Setup.SchDoc",
+      "vectors": {
+        "L": 2025,
+        "T": 288,
+        "R": 6,
+        "E": 28
+      },
+      "omitted": {
+        "embedded image / logo": 3
+      }
+    },
+    {
+      "source": "Sensor-Board-Control-Board/03-Sensors-IO.SchDoc",
+      "vectors": {
+        "L": 1773,
+        "T": 290,
+        "R": 3,
+        "E": 25
+      },
+      "omitted": {
+        "embedded image / logo": 3,
+        "Bezier adornment": 2
+      }
+    },
+    {
+      "source": "Sensor-Board-Control-Board/04-7-Segment-Disp.SchDoc",
+      "vectors": {
+        "R": 8,
+        "L": 4731,
+        "T": 428,
+        "E": 32
+      },
+      "omitted": {
+        "embedded image / logo": 1
+      }
+    }
+  ],
+  "power": [
+    {
+      "source": "ECE453-Power - Copy/01-Revision_History_and_Contents.SchDoc",
+      "vectors": {
+        "T": 32,
+        "L": 7,
+        "R": 2
+      },
+      "omitted": {
+        "embedded image / logo": 3
+      }
+    },
+    {
+      "source": "ECE453-Power - Copy/02-Power-V3P3.SchDoc",
+      "vectors": {
+        "T": 49,
+        "L": 428,
+        "E": 9,
+        "R": 2
+      },
+      "omitted": {
+        "embedded image / logo": 7
+      }
+    },
+    {
+      "source": "ECE453-Power - Copy/03-Power-V5P0.SchDoc",
+      "vectors": {
+        "T": 111,
+        "L": 465,
+        "R": 4,
+        "E": 28
+      },
+      "omitted": {
+        "embedded image / logo": 3
+      }
+    },
+    {
+      "source": "ECE453-Power - Copy/04-Power-Connectors.SchDoc",
+      "vectors": {
+        "T": 61,
+        "L": 1174,
+        "E": 17,
+        "R": 3
+      },
+      "omitted": {
+        "embedded image / logo": 4
+      }
+    }
+  ],
+  "dac": [
+    {
+      "source": "caedmon-binary-dac/binary_dac.SchDoc",
+      "vectors": {
+        "T": 396,
+        "L": 1284,
+        "R": 2,
+        "E": 170
+      },
+      "omitted": {
+        "embedded image / logo": 3
+      }
+    }
+  ]
+}

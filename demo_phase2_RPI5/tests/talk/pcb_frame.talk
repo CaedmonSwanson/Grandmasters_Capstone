@@ -1,0 +1,29 @@
+# The PCB window's cost a frame (pcb.md 2.8, T9's steps; lane pcb-window): over the control board slide
+# (a SYSTEM slide, held under the window), the chessboard control board at rest for 4 s, orbited by a
+# 4 s drag, at rest, then its copper layer stepped by the dial (tools/board_sim.py, 30 detents at ten
+# a second), then the RFID module's Connector sheet dragged for 3 s, the BOM tab at rest, and the window
+# closed. Run it with -e LAB_FRAME_BUSY=1 for each second's CPU and GPU work (primary.stats, busy_ms)
+# and read the "PCB view: rest frame" lines. Nothing is checked but that every step runs.
+#! sim wait 11; turn 30 10; wait 30
+#! seconds 90
+slide ctrl_board
+wait 1
+key B
+expect tool.pcb=1
+pcb board chessboard
+pcb tab board
+wait 4
+drag 300 600 800 500 4
+wait 9
+pcb board rfid
+pcb tab schematics
+pcb sheet 5
+wait 2
+drag 600 600 900 750 3
+wait 2
+pcb tab bom
+wait 4
+tool pcb close
+wait 3
+log
+quit

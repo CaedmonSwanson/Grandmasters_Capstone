@@ -1,0 +1,41 @@
+# Lane steps-engine: the slides with steps and tree_real with the second display (a pair on a loopback
+# port), the presenter's override on. engine_vectors has no companion (the second CRT shows the
+# presentation card); bot_quiescence's companion is bot_search, which a step's hold must not upset; on
+# tree_real bot_search follows the replay through every depth to the hold. The second display saves its
+# picture 0.6 s and 3 s after every change (shots/second_NNN_<slide>_<view>_tS.png).
+#! pair
+#! env LAB_SECOND_SHOT_TIMES=0.6,3
+#! seconds 150
+wait 3
+slide engine_vectors
+wait 1
+key T
+frames 2
+expect second=slide
+until held
+expect step=1
+key SPACE
+frames 2
+expect step=2
+slide bot_quiescence
+until held
+expect step=1
+expect second=slide
+wait 1
+key SPACE
+until held
+expect step=2
+shot pair_quiescence_step2.png
+slide tree_real
+wait 4
+shot pair_tree_real_t4.png
+until held
+wait 4
+expect second=slide
+shot pair_tree_real_held.png
+key T
+frames 2
+expect second=player
+wait 2
+log
+quit

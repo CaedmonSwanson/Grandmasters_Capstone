@@ -1,0 +1,64 @@
+# The visitor sets the game up with the input board alone (lane game-settings): the dial turns the lit
+# setting, the left-hand button (S400) lights the next, GO starts the game. Played by
+# game-settings_setup.board on pty_board's chessboard and dial, with the Pi 3B+ project's own second
+# display on a loopback port. A slide change every 2 s gives the second display's pictures of the
+# set-up as it goes (shots/second_NNN_<slide>_player_t0.5.png): the bot row lit with the second bot,
+# Black, the 10-minute clock, 3 s a move; then the game. The main CRT's GAME window is open over the
+# slides: game-settings_gw_setup.png during the set-up, game-settings_gw_game.png in the game.
+# The log has every "Play: set-up:" change, "Play: GO starts a game" and "Play: you play e7e5".
+#! pair
+#! board game-settings_setup.board
+#! env LAB_SECOND_SHOT_TIMES=0.5
+#! seconds 150
+tool game open
+wait 3
+game log
+wait 2
+slide sys_overview
+wait 2
+slide engine_speed
+wait 2
+slide rfid_smith
+game log
+wait 2
+slide engine_vectors
+wait 2
+slide engine_speed
+wait 2
+slide sys_overview
+shot game-settings_gw_setup.png
+wait 2
+slide engine_speed
+wait 2
+slide rfid_smith
+wait 2
+slide engine_vectors
+wait 2
+slide engine_speed
+wait 2
+slide sys_overview
+wait 2
+slide engine_speed
+wait 2
+game log
+slide rfid_smith
+wait 3
+game log
+slide engine_vectors
+wait 3
+game log
+slide engine_speed
+wait 3
+game log
+slide sys_overview
+wait 3
+game log
+slide engine_speed
+wait 3
+game log
+slide rfid_smith
+shot game-settings_gw_game.png
+wait 3
+game log
+log
+quit

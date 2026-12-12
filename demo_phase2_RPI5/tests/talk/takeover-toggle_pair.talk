@@ -1,0 +1,51 @@
+# The presenter's override of the second CRT (lane takeover-toggle; the user's rule of 2026-12-06: "the
+# toggle is always a manual thing"), in a pair with the Pi 3B+ project's own second display on a loopback
+# port. T on input_live turns it on, and it stays on through every slide change after it, whatever the
+# slide has for the second display: rfid_field's old view of the field, rfid_smith's page companion,
+# engine_speed and engine_vectors with no view of their own (the presentation card: the section, the slide's
+# title and its number of the total), the video (the card until the video's first frame is up there, then
+# the video). Only T turns it off, and the visitor's view comes back. The second display saves its picture
+# 0.6 s and 2.5 s after every change (shots/second_NNN_<slide>_<view>_tS.png): never the player's view
+# while the override is on. Three pictures of the main CRT show the 2ND switch ON, ON over a slide with no
+# view, and OFF.
+#! pair
+#! env LAB_SECOND_SHOT_TIMES=0.6,2.5
+#! seconds 120
+wait 3
+slide input_live
+wait 3
+expect second=player
+key T
+frames 2
+expect second=slide
+wait 3
+shot takeover_on_input_live.png
+slide rfid_field
+wait 3
+expect second=slide
+key SPACE
+wait 3
+expect slide=rfid_smith
+expect second=slide
+slide engine_speed
+wait 3
+expect second=slide
+shot takeover_on_engine_speed.png
+slide vga_adapter
+wait 3
+key SPACE
+until ready
+wait 4
+expect slide=video
+expect second=slide
+key SPACE
+wait 3
+expect slide=engine_vectors
+expect second=slide
+key T
+frames 2
+expect second=player
+wait 3
+shot takeover_off_engine_vectors.png
+log
+quit

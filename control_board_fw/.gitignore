@@ -1,0 +1,7 @@
+# Build output (the released image is release/ece453-ctl.hex, which IS tracked)
+build/
+.ninja_*
+# The ModusToolbox libraries: copied, not tracked ("make libs-local")
+mtb_shared/
+.mtbqueryapi
+*.lock

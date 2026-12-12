@@ -1,0 +1,57 @@
+# The video slide (lane loop-c; spine.md 2.8, ruling 54): a jump onto it from the title is never a black
+# frame: the title dissolves out over the "starting" card while the decoder starts (play=warming), and the
+# first picture dissolves in over the card; then the video plays 1:1 on the whole CRT. Its row is
+# TALK_CLEAN and its floating GUI is gone from the slide's first frame (gui=0), so nothing covers the
+# video's own caption at its top left; a move of the pointer brings it back (COLOR is one move away), and
+# it fades again 3 s later. P holds its picture still and P again goes on from there with no new start of
+# the decoder (the log says each start); a seek sends the decoder to the new place, and a run that takes
+# pictures waits for that frame, so the picture after it is the video at 15 s, not the card. It plays to
+# its end and holds on its last frame (play=held). From vga_adapter, its neighbour, the decoder starts
+# paused after 2 s, so SPACE opens the next slide on the video's first frame with no card (play=run at
+# once), and the key that entered it does not wake the GUI. Needs this machine's copy of the video
+# (show_video in config/link.conf, else ~/Desktop/phase2_media/capstone_1600x1200.mp4). Pictures go to
+# $LAB_TALK_CAPTURE.
+#! seconds 110
+slide title
+wait 0.5
+slide video
+shot video_jump_t000.png
+expect play=warming
+expect gui<0.01
+until ready
+wait 2
+shot video_t002.png
+expect play=run
+expect gui<0.01
+pause
+wait 1.5
+shot video_paused_a.png
+wait 1
+shot video_paused_b.png
+expect play=paused
+seek 15
+frames 3
+shot video_seek_t015.png
+expect play=paused
+resume
+until held
+wait 3
+shot video_held.png
+expect play=held
+slide vga_adapter
+wait 3
+key SPACE
+frames 2
+expect slide=video
+expect play=run
+expect gui<0.01
+wait 1
+shot video_preroll_t001.png
+move 800 600
+wait 0.3
+expect gui>0.99
+shot video_gui_awake.png
+wait 3.7
+expect gui<0.01
+log
+quit

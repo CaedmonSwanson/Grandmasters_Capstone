@@ -1,0 +1,127 @@
+RF_NOTES.txt - how the Smith and Bode pages' numbers are made, and what they leave out
+=====================================================================================
+
+The two RFID chart slides (rfid_smith, rfid_bode) draw one data file,
+visual_lab/talk/data/rf_match.rfdata. tools/rf_data.c writes it (make rf_data) from
+network.conf (the parts, as drawn on the team's sheets), antenna_copper.conf (the coil
+computed from its copper), team_sweep.conf and team_values.conf (the team's own Qucs
+simulation and work sheets, made by tools/rf_team.py). The model is rf_match.c. The
+design is final/design/rf.md; an independent reviewer re-derived every number
+(final/design/rf_check.md) and its corrections are built in. make check_rf and
+make check_rf_data test all of it; a stale data file fails make check.
+
+Since the team's first round of feedback (2026-12-06) the talk has one RF chart slide,
+rfid_smith: the Smith chart with the Bode plot's magnitude beside it (the plot only, still,
+drawn by visual_lab/talk/pages/rf_bode_plot.c). The page rfid_bode is still built, with its
+animation and cards, but no deck row shows it.
+
+THE CIRCUIT
+-----------
+One of the four antenna channels of an RFID board, between the reader chip's pins RFO1
+and RFO2 (U100 ST25R100). It is differential: the two halves are mirror images and every
+capacitor to ground returns at the midpoint. So, seen between the pins, every series part
+counts twice and every capacitor to ground at half its value:
+
+  source -[2 Rdrv]- pins -[2 (Rl + jwL0)]--+--[2 (Rsw + 1/jwC1)]--+--[2 Rq]--+
+                                           |                      |          |
+                               jw (C0 + Crfi + Cextra)/2       jw C2/2    antenna
+  L0 L700/L701 120 nH (0.51 ohm), C0 C700/C703 470 pF, Crfi the receive divider
+  (C701 10 pF in series with C704 47 pF = 8.246 pF), Rsw the series FET of Q300/Q302
+  (1.6 ohm, the part's stated maximum), C1 = C300 + C303 (series), C2 = C301 + C302
+  (parallel), Rq R301/R305 3.3 ohm, antenna ANT300 = (1.21 ohm + j w 1.616 uH) in
+  parallel with 2.304 pF.
+
+The wrong conversions put the input nowhere near the sheet's target (rf_check.md 2.7):
+only "series twice, to ground halved" lands at 31 - j9 ohm beside 25 - j6 ohm.
+
+WHAT THE FIGURES MEAN
+---------------------
+- The Smith path: the impedance looking toward the antenna after each part, at 13.56 MHz,
+  on a 50 ohm chart. A series part moves the impedance in a straight line, a part across
+  the pair moves the admittance in a straight line (rfm_step): the true chart circles.
+- "REFLECTION RE TARGET" -18.4 dB: 20 log10 |(Z - T) / (Z + conj T)| with T = 25 - j6.
+  A distance on the chart, not lost power (against 50 ohm the reflection is -11.9 dB).
+- The Bode curve: the current in the coil's inductance for 1 V between the pins. By
+  reciprocity the same curve is the current a 1 V EMF in the coil (the tag's reply)
+  drives into held pins. Loaded Q = peak frequency / 3 dB bandwidth (16.68; the pole's
+  own Q is 16.86).
+- "CURVE AT THE TAG SIDEBANDS": the curve at 13.56 -/+ 0.8475 MHz against its value at
+  13.56 MHz. Not the tag's sideband level, which is tens of dB under the carrier.
+- The ghost: the same network with R301 = R305 = 0 (Q 64.7). Q is soft: 36 to 118 across
+  plausible losses.
+- The ring-down: the zero of Zin(s) + 2 Rdrv nearest the peak, with the pins held.
+- The peak sits at 13.20 MHz, below the carrier, with the design values. That is the
+  physics of matching to a target impedance, not a mistake: the current follows Re(1/Zin),
+  which is largest where the network looks like 12.6 - j7.3 ohm, not 31 - j7 ohm. The
+  pages never say "resonance at 13.56 MHz".
+
+LIMITS (what the model leaves out)
+----------------------------------
+- No tag on the square.
+- The neighbouring coils: k = -0.0105 side by side, -0.0035 diagonally. An idle channel is
+  a grounded tank near 13.4 MHz that reflects about 0.2 ohm into the driven coil (an
+  estimate).
+- FET and trace capacitances (extra_c_pf 0). The on FET's gate alone is 26 pF a side by
+  the sheet's own figure; with 60 pF a side Zin is 27.0 - j8.7 ohm and the peak moves 19 kHz.
+- Capacitor loss (C0G at 13.56 MHz; a Q of 1000 moves Zin by about half an ohm).
+- The driver is an ideal 0 ohm sine source; its real output resistance is not in the
+  design files. 2 ohm a pin gives Q 13.7 instead of 16.7.
+- The switch's 1.6 ohm is the part's stated maximum (1.0 ohm: Q 17.1).
+- Small signal only: whether the network stays linear at full drive (the FETs' body
+  diodes) only a scope on RFO+ can say (rf_check.md 5.7).
+
+THE TWO OPEN QUESTIONS
+----------------------
+1. The trim capacitors (OPEN.md A1). The sheet's note asks for 67 pF series and 102 pF
+   parallel in all, that is 11 pF in each trim position, and the charts assume that
+   (network.conf series_trim_pf, parallel_trim_pf 11) and say so on screen. The boards carry
+   other trims: the team's purchase list (BOM_RFID_Chess_Squares.xlsx, rows 12 and 13), the
+   2026-12-06 archive's Antenna.SchDoc and its Board Tracking.xlsx (inventory and assembly
+   defects) all give 13 pF for C302/C305 and 20 pF for C303/C306: 76 pF series and 104 pF
+   parallel. The note on the sheet was never updated. With the design coil (1.616 uH) those
+   give 38.9 - j38.9 ohm at the pins and a current peak at 12.78 MHz; with the coil
+   computed from the copper (1.504 uH) they give 26.4 - j5.0 ohm, beside the target.
+   Which picture is right only a look at a board and a measurement can say. To show the
+   bought trims: series_trim_pf 20, parallel_trim_pf 13 in network.conf, make rf_data,
+   commit the data file (make check then checks it).
+2. The coil: 1.616 uH (the team's antenna sheet, its "Ansys Converter" page: 137.7 ohm
+   reactance and 1.2 ohm at 13.56 MHz, self-resonant at 82.38 MHz) or about 1.50 uH (two
+   independent sums over the copper: 1513 and 1511.5 nH for the spiral). 1 % of inductance
+   moves the peak 62 kHz. The pages show both: the charts use the team's value, the result
+   card and the RESONANCE card name what the copper's coil gives.
+
+THE TEAM'S SIMULATION
+---------------------
+100-differential.dat (Qucs, 2026-11-18): Cs 68 pF, Cp 102 pF, antenna 1.616 uH with a
+15,697 ohm parallel loss, switch 1.15 ohm, chip 2 ohm, receive divider 10 / 56 pF. Its
+input at 13.56 MHz is 32.74 - j11.43 ohm (its own Zrtoz); its dB(S[4,3]), from the chip's
+port to the antenna, peaks at 13.151 MHz and is 2.44 dB lower at the carrier. Ours, with
+the sheet's totals: 31.14 - j8.86 ohm and 13.202 MHz. Two different calculations that land
+3 ohm and 51 kHz apart; the test checks they stay within 4 ohm and 80 kHz.
+
+A MEASUREMENT REPLACES THE CURVE
+--------------------------------
+make rf_data ARGS="--s1p FILE --measured-on DATE": a Touchstone one-port sweep (S, in RI,
+MA or DB) measured between RFO1 and RFO2. The pages then say "measured" by themselves.
+How to take it (rf_check.md 5.3): a balanced measurement (two ports or a balun), one
+channel selected, 12 V present, small signal, and the chip's pins disconnected or known
+to be open (a driver that holds its pins low shorts the port). The path and the coil
+current are then worked out from the measured input and the schematic's parts.
+
+THE TEAM'S MEASUREMENT AT THE U.FL (2026-12-06)
+-----------------------------------------------
+visual_lab/rf/measured/: two NanoVNA Saver two-port sweeps of prototype 1 (the ports swapped in
+the second), 10 to 17 MHz in 70 kHz steps. The U.FL sits between the antenna switch (Q300, Q302,
+the selection FETs) and the series capacitors, so the sweep sees the series capacitors, the
+parallel capacitors, the damping resistors and the coil: the model's z[RFM_UFL], the impedance
+after the series capacitors, NOT the chip's pins. Both are differential (between the two sides):
+the files are read as Zdiff = 2 Z0 (1 + Sdd11) / (1 - Sdd11), Sdd11 = (S11 - S12 - S21 + S22) / 2,
+with S12 = S21 and S22 = S11 (the team's calc_zdiff.py). make rf_data reads both files
+(--ufl, --ufl-check) and refuses them when they differ by more than 5 % of |Z|.
+At 13.56 MHz (make rf_data prints it): measured 60.1 + j26.2 ohm (the flipped file 60.0 + j26.3;
+the two within 1.2 % of |Z| over the band), the model with the copper's coil and the fitted trims
+47.5 + j1.7 ohm. The measured reactance crosses zero at 13.34 MHz, the model's at about 13.55.
+Carried to the chip's pins through the switch and the EMC filter by the model: 34.7 - j16.5 ohm
+(the model alone 26.4 - j4.9, the team's Qucs 32.7 - j11.4). The coil it implies, the rest of the
+schematic as drawn: 1.554 uH, 2.87 ohm (from the copper: 1.504 uH, 1.67 ohm). The antenna
+current worked out from it peaks at 13.01 MHz with Q 14.9 (the model: 13.22 MHz, Q 14.6).

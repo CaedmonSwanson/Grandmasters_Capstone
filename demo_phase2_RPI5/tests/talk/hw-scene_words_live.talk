@@ -1,0 +1,18 @@
+# The input board's slide with the board live (lane hw-scene; deck_hw.md 2.8): there the old show's
+# strip says "Turn the dial / press SW400, SW900 / push the dial to pause", which is false in the talk
+# (the dial's push moves nothing), so the talk hides that strip. The input board's stand-in
+# (tools/board_sim.py, CONTRACT.md 10.8) answers the program, turns the dial three detents and holds
+# SW400, so the scene shows the board live with its own event tags. make check_talk_words reads both
+# pictures with the Mac's text recognition (tools/talk_words.swift) and fails on any of the old
+# words; hw-scene_words.talk is every SYSTEM and RFID slide with no board. Pictures go to
+# $LAB_TALK_CAPTURE.
+#! sim turn 3; wait 1; press S400; wait 40; release S400
+#! seconds 60
+slide input_live
+expect slide=input_live
+wait 5
+shot words_input_live_board.png
+seek 10
+frames 3
+shot words_input_live_board_t010.png
+quit

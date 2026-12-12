@@ -1,0 +1,172 @@
+CONTROL BOARD LINK: the sensor control board's PSoC 6 <-> the Raspberry Pi 5, and through the
+board, the chessboard control board
+Written 2026-11-17 (protocol 1). Protocol 2, 2026-12-02: the board bridges the Pi and the
+chessboard (@CB, @CBLINK, CB), shows text (SEG), gives the Pi the lamps (LAMP); lines up to 160
+bytes. Everything else is as in protocol 1. Protocol 2 gained TONE on 2026-12-09 (the speaker,
+on the board's own DAC): a firmware without it ignores the line and never answers @TONE.
+
+WHAT CARRIES IT
+The board has its own KitProg3 (U305). Plugged into the Pi 5 by USB it gives two things:
+  * SWD to the PSoC 6 (U300, CYBLE-416045-02): programming (tools/board_flash.sh, OpenOCD);
+  * a USB-UART bridge to the PSoC's SCB5 UART (P5.1 TX -> KitProg3, P5.0 RX <- KitProg3):
+    /dev/serial/by-id/usb-Cypress_Semiconductor_KitProg3_CMSIS-DAP_<serial>-if02 on the Pi
+    (usually /dev/ttyACM0). 115200 baud, 8 data bits, no parity, 1 stop bit, no flow control.
+The KitProg3 runs on its own USB power (net V3P3_Programmer). The PSoC, the expanders and the
+displays run on the board's V3P3: without the board's own supply SWD reports "cannot read IDR"
+and the UART stays silent (seen 2026-11-17).
+The chessboard control board (the team's software/chessboard firmware) hangs off the board's
+J302 by a UART link (until 2026-12-05 SPI), the board polling it (HARDWARE). The Pi never
+talks to it directly: its commands go in CB lines, its messages come back as @CB lines.
+
+LINES
+ASCII text lines ending in "\n" (a "\r" before it is ignored), at most 160 bytes (protocol 1:
+64). Board lines start with "@" and a keyword; fields are separated by single spaces. Numbers
+are decimal unless marked hex; hex has no 0x prefix, two uppercase digits per byte. T is the
+board's microsecond clock (32 bits, decimal, wraps after 71.6 minutes); the Pi stamps its own
+clock on arrival. A line the Pi cannot parse (a boot banner, noise) is counted and ignored.
+The longest line is an @CB with a 72-byte payload: 152 bytes; BOARD_STATE's is 142.
+
+BOARD -> PI
+  @HELLO <firmware> <protocol> <found> <value>
+      At boot and in answer to "?". firmware "ece453-ctl", protocol 2, found = hex mask of the
+      TCA9534 addresses that answered (bit n = 0x20+n; F1 = all five), value = the dial's
+      number. Always followed by @CBLINK.
+  @HB T <value> <leds> <buttons> <ab> <writes> <errors>
+      Heartbeat every 500 ms. leds, buttons: hex masks (below). ab: the encoder's A<<1|B (0-3).
+      writes, errors: I2C transactions since boot.
+  @ENC T <ab>
+      An encoder edge (A or B changed); ab after the edge.
+  @DET T <+1|-1> <value>
+      A full detent (one quadrature cycle, 4 edges): +1 clockwise. value after the step (0-9999,
+      wraps). Also while SEG text is shown: the number counts on behind it.
+  @BTN T <DIAL|S400|S900> <1|0>
+      A debounced press (1) or release (0). T is the first edge, taken in the GPIO interrupt.
+  @I2C T <addr> W <byte> [<byte>...] <A|N> <us>
+      A finished I2C write: 7-bit address (hex), the bytes written (register first, hex),
+      A = every byte acknowledged, N = not, us = time on the bus. Every write the board makes is
+      reported, in order, including the LED and display writes and the start-up configuration.
+  @LED T <leds>
+      The LED bits now driven (after the @I2C that set them). Also the answer to LAMP, even when
+      the lamps already showed its mask (no @I2C then).
+  @DIG T <value> <s0> <s1> <s2> <s3>
+      The dial's number and the lit segments of DS800..DS803 (hex), after its @I2C lines. While
+      SEG text is shown the segments are the text's; value stays the dial's number.
+  @ERR T <text>
+      A problem in words: an expander that did not acknowledge, a missing expander, a malformed
+      CB, SEG or LAMP line, a CB refused because the chessboard link is down or its queue full...
+  @CB <type> <payload>
+      One message from the chessboard: its type as 2 hex digits, its payload as 2 hex digits per
+      byte without spaces ("-" when empty), e.g. "@CB 86 0C000100". Never dropped: while the
+      UART is behind, the board leaves the message unacknowledged (the chessboard repeats it)
+      until its line fits. STATUS (80) comes when it changes (byte 1, pending, does not count),
+      after "?", and as the first line after the link comes up, changed or not. The messages
+      and their payloads: software/chessboard/docs/packet.md, section 7.2.
+  @CBLINK <0|1>
+      The link to the chessboard is down (0) or up (1): on every change, and after every
+      @HELLO. Up while valid frames arrive; down after 500 ms without one, or none since boot.
+  @TONE T <hz> <ms> <vol>
+      The answer to TONE: the tone now sounding (all 0: silence). Never dropped. A Pi learns
+      from it that the firmware has the speaker: since 2026-12-09; older images ignore TONE.
+
+PI -> BOARD
+  ?            answer with @HELLO, @CBLINK and, when the link is up, the chessboard's STATUS as
+               an @CB 80 line (from its next frame, about 10 ms later). The Pi sends "?" when it
+               opens the port and every 2 s until it hears a line.
+  P 1 / P 0    the show is playing / paused: the board lights D510 (beside the dial) while
+               playing, until the Pi takes the lamps with LAMP.
+  V <n>        show the number n (0-9999), ending any SEG text. The board answers with @DIG once
+               the displays show n, also when n was already shown (no @I2C then): a Pi that
+               opened the port after the board started sends "V <HELLO's number>" to learn the
+               segments (ece453-ctl since the integration of 2026-11-17; the image flashed at
+               22:40 that day did not).
+  SEG <text>   show text on the four digits instead of the number: at most 4 of 0-9, space and
+               "-", right-aligned (blank on the left). A "." lights the decimal point of the
+               character before it and does not count. The text is everything after "SEG ",
+               spaces included: "SEG  9.87" shows blank, 9 with its point, 8, 7. "SEG" alone or
+               with no text blanks the digits. The dial still counts and reports @DET, but the
+               digits keep the text until the next "V n". Answered with @DIG like V. Malformed
+               (another character, a fifth one, a "." with nothing before it): @ERR, no change.
+  LAMP <mask>  light exactly these lamps: the leds mask below, in hex (1 or 2 digits, at most 7).
+               From the first LAMP until the board restarts the Pi owns the lamps: SW400 and
+               SW900 no longer light their own while held, P no longer changes D510. Answered
+               with @LED (after its @I2C when a write was needed). Malformed: @ERR, no change.
+  CB <type> [<payload>|-]
+               a command for the chessboard: its type as 2 hex digits, then its payload in hex
+               (either case, at most 72 bytes), none or "-" when empty. "CB 02" is GET_BOARD,
+               "CB 04 0C1C" SHOW_MOVE e2-e4. The commands: packet.md, section 7.1. A malformed
+               line (odd number of digits, over 72 bytes, not hex) gets @ERR and is not sent;
+               so does a CB while the link is down or the queue is full (below). An answer, if
+               the command has one, comes back as @CB.
+  TONE <hz> <ms> [<vol>]
+               sound the speaker: a sine of hz (20-20000) for ms (0-10000), at vol percent of
+               the amplifier's range (0-100, 75 when left out; 100 is +-25 % of the DAC's range,
+               the most the amplifier takes). It replaces a tone still sounding, its phase carried
+               on, so notes sent back to back join without a click; it ends by itself after ms
+               (at the wave's next zero crossing) and the DAC rests at mid-scale. "TONE OFF",
+               "TONE 0" or a 0 for hz, ms or vol: silence now. Answered with @TONE. Malformed
+               (out of range, a missing length, a fourth number): @ERR, no change. The Pi
+               (speaker.c) sends "TONE OFF" after each HELLO and plays tunes only once an @TONE
+               has answered.
+Unknown input is ignored (a modem probe, for example), and so is a malformed P or V.
+
+MASKS
+  leds:     bit 0 D401 (beside SW400), bit 1 D900 (beside SW900), bit 2 D510 (beside the dial)
+  buttons:  bit 0 the dial's push switch (SW500), bit 1 SW400, bit 2 SW900; 1 = held
+  segments: bit 0 A, 1 B, 2 C, 3 D, 4 E, 5 F, 6 G, 7 DP; 1 = lit (SEG's "-" is G alone)
+
+WHAT THE BOARD DOES
+  Turning the dial changes the number on the four displays (0-9999, wrapping) and reports it;
+  SEG text takes the displays' place until the next V.
+  The dial's push switch only reports; the Pi plays or pauses the show and answers with P.
+  SW400 and SW900 (GPIO interrupts) light their own LED while held (D401, D900), until a LAMP.
+  It relays between the Pi and the chessboard control board, below.
+  It sounds the speaker on TONE: the CTDAC on P9.6 (HARDWARE).
+
+THE CHESSBOARD LINK (protocol v1, software/chessboard/docs/packet.md sections 3-5 and 10)
+  Every 10 ms the board exchanges one 80-byte frame with the chessboard. It sends the command
+  waiting for an acknowledgement, again with the same seq until the chessboard acknowledges it,
+  or else a NOP (seq 0); its ack field carries the seq of the last chessboard message processed.
+  Commands wait in a queue of 8 (the one being sent included) and go out one at a time. A
+  SET_LEDS (03) replaces a SET_LEDS still waiting in the queue, so the newest LED picture wins;
+  a full queue refuses the new command with @ERR.
+  A chessboard message with a new seq becomes one @CB line and is acknowledged only once that
+  line is queued for the UART. A STATUS with JUST_BOOTED (flags 0x80) makes the board forget the
+  chessboard's last seq: a restarted chessboard counts from 1 again. After a restart of either
+  side the board's next command seq follows the chessboard's ack (packet.md 5.5).
+  The link goes down after 500 ms without a valid frame: the queued commands are dropped, the
+  sequence numbers and the last STATUS forgotten, @CBLINK 0. The next valid frame brings it up:
+  @CBLINK 1, then the chessboard's STATUS whatever it says. Across a drop a command may or may
+  not have been carried out (its ack can be lost), and a message the chessboard was repeating
+  can come twice: the Pi re-checks state after @CBLINK 1 (GET_BOARD, STATUS's state_seq).
+
+HARDWARE (the board's netlist, visual_lab/assets/boards/sensor.pcbviz, and the earlier demo,
+software/miles/mvsierra_psoc6_init/.../board_demo.c, which ran on this board)
+  I2C, SCB6: SCL P6.4, SDA P6.5 (nets SCB6_SCL, SCB6_SDA), 100 kHz, pull-ups R305/R306.
+  TCA9534 U700 at 0x20, outputs active high: P7 -> R401 -> D401 (net INPUT_SWITCH_LED),
+      P6 -> R901 -> D900 (INPUT_SWITCH_RLED), P5 -> R510 -> D510 (INPUT_SWITCH_DIAL; P5 is not
+      used by the earlier demo). Registers: 1 output, 3 configuration (1 = input).
+  TCA9534 U800-U803 at 0x24-0x27 -> DS800-DS803 (VDMR10C0, common anode, a segment lights when
+      its output is LOW): P0 A, P1 B, P2 C, P3 D, P4 E, P5 F, P6 G, P7 DP, through R80xA..R80xDP
+      to the display pins (nets NetDS80x_7 A, _6 B, _4 C, _2 D, _1 E, _9 F, _10 G, _5 DP).
+      Address order to display position is the earlier demo's assumption (0x24 = DS800 ...).
+  Encoder S500 (Bourns PEC11R-4220F-S0024: 24 detents, one quadrature cycle per detent):
+      A P12.6 (net S500.A), B P12.7 (S500.B), push P10.6 (SW500.State); active low.
+  SW400 P10.5 (SW400.State), SW900 P10.2 (SW900.State): active low, pulled up on the board.
+  UART, SCB5: RX P5.0 (SCB5_P5.0_RX), TX P5.1 (SCB5_P5.1_TX), to the KitProg3.
+  Chessboard link, J302 (RJ45, a straight cable) -> the chessboard control board's J400:
+      a UART at 115200 8N1, run in software (SCB2's own UART has its RX and TX on the other two
+      pins): pin 1 TX P9.0 -> the chessboard's RX, pin 2 RX P9.1 <- its TX; pins 3 and 4 (P9.2,
+      P9.3) are driven low at both ends as ground wires (J400 has no ground pin). Each exchange
+      sends one 80-byte frame and reads the chessboard's 80-byte answer, about 15 ms, once every
+      20 ms; each received bit is read three times around its middle and decided by majority.
+      Until 2026-12-05 these pins were an SPI master (1 MOSI, 2 MISO, 3 SCLK, 4 chip select);
+      the frames broke on the built boards (bad MCU solder joints, since reflowed) and the link
+      moved to the UART (packet.md section 2).
+  Speaker: P9.6 is the CTDAC's unbuffered output (switch CO6, VDDA reference), AC coupled
+      through C600 into IN_P of the TAS5441 amplifier U600 (C504 and U500 in the teammate's
+      comments; its STANDBY_N pulled up to V3P3 by R602, no set-up over I2C), as the
+      teammate's audio firmware drives it (software/agminer-demo2-audio/
+      audio-amplifier, source/app_hw/task_dac.c). Silence is mid-scale (code 2048 of 4096). A
+      TCPWM0 counter 1 interrupt writes a sample every 31 us while a tone plays (32.3 kHz),
+      from a 256-entry sine table; the phase follows the microsecond clock, so samples
+      delayed by the chessboard link's software UART (87 us a byte) keep the pitch.

@@ -1,0 +1,34 @@
+# The visitor's clock under the presenter's override (lane takeover-toggle; the user's rule of 2026-12-06), in
+# a pair with the Pi 3B+ project's own second display and the chessboard stand-in (takeover-toggle_game.board),
+# which starts a game. T on bot_tt turns the override on: the visitor's clock is held ("held 1" in the game's
+# log lines) through every slide change, to engine_speed (the presentation card), rfid_field (the old view) and
+# back, and each picture on the second CRT says YOUR GAME IS PAUSED; T off gives the game back with its clock
+# running ("held 0") and GAME RESUMED. The second display's pictures: shots/second_NNN_<slide>_<view>_tS.png.
+#! pair
+#! board takeover-toggle_game.board
+#! env LAB_SECOND_SHOT_TIMES=0.6,2.5
+#! seconds 120
+wait 10
+game log
+slide bot_tt
+wait 2
+key T
+frames 2
+expect second=slide
+wait 3
+game log
+slide engine_speed
+wait 3
+game log
+expect second=slide
+slide rfid_field
+wait 3
+game log
+expect second=slide
+key T
+frames 2
+expect second=player
+wait 3
+game log
+log
+quit

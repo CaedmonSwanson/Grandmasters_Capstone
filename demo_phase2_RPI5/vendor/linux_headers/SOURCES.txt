@@ -1,0 +1,118 @@
+Linux X11 / OpenGL development headers (bundled, unmodified)
+===========================================================
+
+include/ holds C header files copied byte for byte out of official Debian 12
+"bookworm" arm64 binary packages (the base of Raspberry Pi OS Bookworm). Nothing
+was edited, generated or patched. Only what the packages install under
+/usr/include/ was taken: no libraries, no pkg-config files, no documentation.
+
+Why they are here: this program is built on a Raspberry Pi 3B+ that has no
+network access. A fresh Raspberry Pi OS desktop image has the compiler and the
+X11/OpenGL runtime libraries but not the matching -dev packages, so the headers
+needed to compile raylib 5.5 (bundled GLFW 3.4, X11) and visual_lab/display.c
+travel with the project. They are only put on the compiler's include path (see
+the Makefile); nothing here is linked, installed or run.
+
+Licences
+--------
+X11/...                         X.Org: MIT/X11-style permission notices
+GL/gl.h, GL/glx.h               Mesa: MIT
+GL/glext.h, glcorearb.h,
+  glxext.h                      The Khronos Group: MIT (SPDX tag in each file)
+KHR/khrplatform.h               The Khronos Group: MIT-style
+EGL/*.h                         The Khronos Group: Apache-2.0 (SPDX tag in each file)
+GL/glxproto.h, glxint.h, glxmd.h,
+  glxtokens.h, GL/internal/     SGI Free Software License B 2.0 (MIT-style)
+Each file keeps its original copyright and permission notice. The complete
+statement of every package (its /usr/share/doc/<package>/copyright, unmodified)
+is in copyright/<package>.txt next to this file.
+
+Origin
+------
+Archive : https://deb.debian.org/debian/
+Suite   : bookworm (Debian 12.15; Release file dated Sat, 11 Jul 2026 10:16:37 UTC)
+Indices : dists/bookworm/main/binary-arm64/Packages.xz and binary-all/Packages.xz,
+          both checked against the SHA256 list in dists/bookworm/Release
+Each .deb was downloaded over HTTPS from deb.debian.org and its SHA256 and size
+were compared with the package index before anything was extracted.
+
+Packages
+--------
+x11proto-dev 2022.1-1 (all), source package xorgproto
+    url    : https://deb.debian.org/debian/pool/main/x/xorgproto/x11proto-dev_2022.1-1_all.deb
+    sha256 : 3cab66a6591774188a568f9b54c4e7956f18da76e0e0fc4a779db5f6bcc3f148
+    files  : 128 headers, 1145360 bytes (from a 598924-byte .deb)
+
+libx11-dev 2:1.8.4-2+deb12u2 (arm64), source package libx11
+    url    : https://deb.debian.org/debian/pool/main/libx/libx11/libx11-dev_1.8.4-2+deb12u2_arm64.deb
+    sha256 : 34bfc833561de983cfb4475523fedc13abb4faee14a876300de659591779add8
+    files  : 12 headers, 250875 bytes (from a 817724-byte .deb)
+
+libxext-dev 2:1.3.4-1+b1 (arm64), source package libxext
+    url    : https://deb.debian.org/debian/pool/main/libx/libxext/libxext-dev_1.3.4-1+b1_arm64.deb
+    sha256 : 07f5e3efeba9564071885b2d0d2ba277692fa309a9f05ef862688af0022b1fcf
+    files  : 16 headers, 55112 bytes (from a 107072-byte .deb)
+
+libxrender-dev 1:0.9.10-1.1 (arm64), source package libxrender
+    url    : https://deb.debian.org/debian/pool/main/libx/libxrender/libxrender-dev_0.9.10-1.1_arm64.deb
+    sha256 : 26a3ef50910cae3422c20af90a4a4deb85e7da3680c9192e50efc01b7e1b2f8f
+    files  : 1 headers, 12805 bytes (from a 40452-byte .deb)
+
+libxrandr-dev 2:1.5.2-2+b1 (arm64), source package libxrandr
+    url    : https://deb.debian.org/debian/pool/main/libx/libxrandr/libxrandr-dev_1.5.2-2+b1_arm64.deb
+    sha256 : f951a3813c525bc950e21e801837dfe447bdbef4d2610eddbd833d7d41f92c7c
+    files  : 1 headers, 17120 bytes (from a 46860-byte .deb)
+
+libxinerama-dev 2:1.1.4-3 (arm64), source package libxinerama
+    url    : https://deb.debian.org/debian/pool/main/libx/libxinerama/libxinerama-dev_1.1.4-3_arm64.deb
+    sha256 : 64c758aef152615d99bceead07c86b03f3737dca190230b5dde1d79403288341
+    files  : 2 headers, 4857 bytes (from a 20136-byte .deb)
+
+libxcursor-dev 1:1.2.1-1 (arm64), source package libxcursor
+    url    : https://deb.debian.org/debian/pool/main/libx/libxcursor/libxcursor-dev_1.2.1-1_arm64.deb
+    sha256 : 5d0a0e62fcb202d9afc08c95d6b44e28211e63a6f0763e05741561ac2580aaa1
+    files  : 1 headers, 13046 bytes (from a 52152-byte .deb)
+
+libxi-dev 2:1.8-1+b1 (arm64), source package libxi
+    url    : https://deb.debian.org/debian/pool/main/libx/libxi/libxi-dev_1.8-1+b1_arm64.deb
+    sha256 : 4a5e7bc3b4e55c23281b2e500b572a61ae8869b1bc03fe14b4ae5a4c9e3c295c
+    files  : 2 headers, 57983 bytes (from a 243836-byte .deb)
+
+libxfixes-dev 1:6.0.0-2 (arm64), source package libxfixes
+    url    : https://deb.debian.org/debian/pool/main/libx/libxfixes/libxfixes-dev_6.0.0-2_arm64.deb
+    sha256 : 25266e1bd10c7624210abf3aa3eb85e3886b6c8c08b2ecc396b8a04f24c10082
+    files  : 1 headers, 7771 bytes (from a 25192-byte .deb)
+
+libgl-dev 1.6.0-1 (arm64), source package libglvnd
+    url    : https://deb.debian.org/debian/pool/main/libg/libglvnd/libgl-dev_1.6.0-1_arm64.deb
+    sha256 : 56add9e710c072cf56504beed50a639f9f7c64f4e31e66958fa65a566084888c
+    files  : 4 headers, 1370244 bytes (from a 100164-byte .deb)
+
+libglx-dev 1.6.0-1 (arm64), source package libglvnd
+    url    : https://deb.debian.org/debian/pool/main/libg/libglvnd/libglx-dev_1.6.0-1_arm64.deb
+    sha256 : f3d6fca16c259743208df6f845aee3189eb54fed00e159811135089c16d0ad9c
+    files  : 2 headers, 64702 bytes (from a 15340-byte .deb)
+
+libegl-dev 1.6.0-1 (arm64), source package libglvnd
+    url    : https://deb.debian.org/debian/pool/main/libg/libglvnd/libegl-dev_1.6.0-1_arm64.deb
+    sha256 : 8a3004f892785a5fa4c9f969c116f567a36d1c8e9b3d5fd0403055151e36c7d3
+    files  : 3 headers, 96248 bytes (from a 19060-byte .deb)
+
+Total: 173 header files, 3096123 bytes.
+
+Completeness was checked on the development machine by compiling every raylib
+source (rcore, rshapes, rtextures, rtext, utils, rglfw, rmodels, raudio; flags
+of raylib's own Makefile for Linux/X11, OpenGL 2.1 and 3.3) and every project
+source for aarch64-linux-gnu against Debian's libc6-dev and linux-libc-dev plus
+this folder only. No further package was needed.
+
+To reproduce: download each url above, check its SHA256, unpack the data.tar.xz
+member of the .deb (an ar archive) and copy ./usr/include/* into include/.
+
+Added 2026-11-15 for the direct-to-display (DRM/KMS) build, unmodified, from the
+Raspberry Pi OS bookworm packages the Pi 5 has installed at run time:
+  libdrm-dev 2.4.123-1~bpo12+1+rpt1   include/xf86drm.h, include/xf86drmMode.h, include/libdrm/
+  libgbm-dev 24.2.8-1~bpo12+rpt5      include/gbm.h
+Fetched with "apt-get download" (no installation) and unpacked with "dpkg -x".
+The Pi 3B+ runs libdrm 2.4.114 and Mesa 23.2.1; these headers only add to those
+versions' API and the functions used exist in both.

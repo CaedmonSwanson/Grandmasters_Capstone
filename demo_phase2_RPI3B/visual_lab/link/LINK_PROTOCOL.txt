@@ -1,0 +1,393 @@
+ECE453 PHASE 2 / LINK BETWEEN THE TWO DISPLAYS
+Protocol 1.6, snapshot schema 13. Implemented in this folder; identical copies
+in both projects (tools/sync_rpi3b.py --check).
+
+  1.1 (2026-11-15) the SHOW section and capability: the show's interlude
+      (title card and video) between presentation loops.
+  1.2 the BOARDIO section: the live control board.
+  1.3 the PLAY section: play mode, a visitor's game on the real chessboard.
+  1.4 (2026-12-06) the talk (phase2_primary --talk): the SECOND section (what
+      the second display shows, and the slide's clock), the player view's
+      fields at the end of PLAY, STATUS.view, the master's allow range, and a
+      STATE that does not fit is never dropped silently.
+  1.5 (2026-12-06) PLAY ends with the bot's search tree while it thinks and
+      its time in the game (lane game-view). A 1.4 display skips them (they
+      are trailing bytes of a section it knows); a 1.5 display reads a 1.4
+      master's PLAY as a game with no tree. Same schema: no rebuild needed.
+  1.6 (2026-12-06) PLAY's last byte: the set-up row the input board's dial
+      turns (lane game-settings). A 1.5 display skips it; a 1.6 display reads
+      a 1.5 master's PLAY as no row. Same schema.
+  1.7 (2026-12-09) PLAY ends with the bot's depth limit and its Elo estimate
+      (lane bots-dial). Same schema.
+  1.8 (2026-12-09) PLAY ends with the bot's flags and the seconds it has
+      thought on this move (lane bots-depth): a fixed-depth bot has no time
+      limit, so the displays grey its time out. A 1.7 display skips them; a
+      1.8 display reads a 1.7 master's PLAY as a timed bot. Same schema.
+
+A peer of another minor still links if it has the same snapshot schema. A new
+schema (13 since 1.4) changes what a section holds: both Pis are rebuilt and
+deployed together, and the master refuses a display of another schema.
+
+ROLES
+
+  Pi 5 master      build/phase2_primary     owns the game, the turn, playback and
+                                            the timeline; listens.
+  Pi 3B+ display   build/phase2_secondary   owns nothing; connects, receives
+                                            semantic state, renders it locally.
+
+The master never renders the secondary's picture and never sends video. What
+crosses the cable is boards, moves, counters, timing, acquisition state, the
+sampled scope scanlines and the RFID field section: numbers, not pixels.
+
+TRANSPORT
+
+One TCP connection, secondary to master, port 45353 by default (config/link.conf).
+TCP_NODELAY. A background thread on each side owns the sockets; the render
+thread only exchanges small mutex-protected mailboxes with it and never blocks.
+The installers give the Ethernet cable fixed addresses: Pi 5 10.45.3.5/24,
+Pi 3B+ 10.45.3.3/24.
+
+The two Pis talk over that cable only, never over Wi-Fi (Wi-Fi is for SSH and
+deploys). The Pi 3B+'s link file names the master (master = 10.45.3.5). The
+Pi 5's says:
+
+  allow = 10.45.3.0/24   a display connecting from outside this range gets a
+                         REJECT (code NETWORK, with the reason) and is closed at
+                         once, before anything it sent is read; it shows the
+                         reason and waits 5 s before trying again. The master
+                         logs one line per refusal, at most one a minute for the
+                         same address. 127.0.0.0/8 is always allowed (this
+                         machine's own tests and shows). Without the line: any
+                         address. A range that cannot be read is refused when
+                         the file is read: then only 127.0.0.0/8 may connect.
+  discovery = no         no beacons. With discovery = yes the master sends a UDP
+                         beacon once a second on the same port number to every
+                         interface's broadcast address, so a secondary with
+                         "master = auto" needs no address.
+  bind = any             every interface. A fixed address would be bound once
+                         at start and never again: with the cable out at start
+                         the link would stay dead for the whole run.
+
+FRAME
+
+  u32 magic "E453" | u16 type | u16 flags (0) | u32 payload bytes | u32 CRC-32
+  followed by the payload. All integers little-endian. Floating point is the
+  IEEE-754 bit pattern. Fields are written one by one (link_wire.h); no struct
+  is ever copied to the wire, so layout, alignment and byte order of either
+  machine do not matter. Payload limit 1 MiB. A bad magic, an oversized length
+  or a CRC mismatch closes the connection; the secondary then reconnects and is
+  resynchronised.
+
+MESSAGES
+
+   1 HELLO        s>m  protocol major/minor, role, snapshot schema, capability
+                       bits, instance id, display size and rate, build, host
+   2 WELCOME      m>s  negotiated minor and capabilities, session id, master
+                       display, layout, pointer mode, STATE rate, master clock
+   3 REJECT       m>s  code + readable reason (shown on the secondary's screen):
+                       1 VERSION, 2 SCHEMA, 3 ROLE, 4 BUSY, 5 NETWORK (outside
+                       the master's allow range; 1.4)
+   4 READY        s>m  assets loaded and first frame drawn
+   5 STATE        m>s  the whole presentation state (latest wins)
+   6 VGA_CAPTURE  m>s  sampled scanlines of the master's frame for the scope
+   7 COMMAND      s>m  one presentation command with a sequence number
+   8 COMMAND_ACK  m>s  highest command sequence applied
+   9 PING / 10 PONG    liveness and clock offset
+  11 INPUT        s>m  raw mouse/keyboard from devices on the secondary
+  12 POINTER      m>s  the shared pointer as it applies to the secondary
+  13 STATUS       s>m  frame rate, frame time, memory, state age, once a second;
+                       1.4 appends u8 view: what the display draws now
+                       (0 LINK, 1 PLAYER, 2 TIMELINE, 3 PAGE, 4 INTERLUDE, 5 TEST,
+                       6 EXPLORER; missing or unknown reads as LINK)
+  14 BYE               orderly shutdown
+  15 RESYNC       s>m  ask for everything again
+  16 BLOB         m>s  a recorded-input file (acquisition replay, rail trace)
+  17 RFID_SLICE   m>s  the RFID field section as raw samples (latest wins)
+  18 SETTING      both one line of text, "name value...", for a display setting
+                       the other Pi takes over (the VGA board, the output curves)
+
+Unknown message types are ignored, so a newer peer can add messages.
+
+HANDSHAKE AND RESYNCHRONISATION
+
+  secondary connects; outside the master's allow range: REJECT (NETWORK) and
+  closed at once, before its HELLO is read
+  secondary -> HELLO
+  master checks: same protocol major, same snapshot schema
+                 (LAB_SNAPSHOT_VERSION), role = secondary.
+     no  -> REJECT with the reason, connection closed, secondary shows it and
+            retries every 5 s.
+     yes -> WELCOME, then at once: every BLOB, the current VGA_CAPTURE if the
+            scope is live, and a full STATE.
+  secondary -> READY after its first presented frame.
+
+Every STATE is complete, never a delta, so "resynchronise" is simply "send the
+next STATE". The same sequence runs on every connect, so a secondary that is
+powered on late, restarted, or reconnected after a cable pull converges without
+either program restarting. A new connection from a secondary replaces its own
+stale one. If the master restarts it has a new session id; the secondary drops
+its playback history and adopts the new session.
+
+Liveness: both sides ping; 3 s of silence closes the connection. The secondary
+retries with 0.25 s to 2 s backoff. While disconnected it keeps the last state
+on screen under a "LINK LOST" banner; with no state at all it shows the link
+status screen. The master shows "SECONDARY DISPLAY OFFLINE" in its footer and
+otherwise carries on.
+
+STATE
+
+  u64 session | u32 sequence | u64 master clock (us) of this snapshot |
+  u32 timeline epoch | u32 section count | sections...
+  Each section: u16 id | u16 0 | u32 bytes | body. Unknown sections are skipped
+  by length; a known section may grow at its end in a later minor version.
+
+  1 TIMELINE  phase, paused, time, phase time, playback rate, live tree
+              duration, the three fixed phase durations, navigation and resume
+              generations, manual layer, live-game flag, waiting state and
+              text, game turn
+  2 SEARCH    root/current/final boards, the eleven PV boards, PV moves, bot
+              names, depth, score, counters, completed-iteration statistics
+  3 RFID      colour-scale reference from the primary's field view
+  4 ACQ       the acquisition snapshot (four chain events, progress, pieces,
+              source) and squares revealed
+  5 VGA       id of the VGA_CAPTURE the scope should use, and its segment
+  6 SHOW      (1.1, LINK_CAP_SHOW) only while an interlude plays: active,
+              part and number of parts, epoch, the master clock base (us)
+              and interlude seconds at that base, rate (0 = paused), the
+              black and title durations, the part of the video (start and
+              end, seconds of the file) and the three title lines
+  7 INSPECT   (inspect lane; an older peer skips it) only while a node of the
+              search tree is selected on the master: LabInspect (presentation.h),
+              nineteen i32 (active, generation, kind, eval view, ply, depth,
+              status, flags, score, static eval, children, searched, skipped,
+              side to move, move from/to, depths mask, exact root, line count),
+              the position (64 cells), move, path, headline and the explanation
+              lines as strings; at most about 1.6 kB. The secondary's search view
+              shows it instead of the PV board (secondary_inspect.c).
+  8 BOARDIO   (1.2) while a control board's port exists or events are held:
+              LabBoardIO (presentation.h): status, the number on the digits,
+              the segments, LEDs, buttons, encoder, expanders, the board's I2C
+              counters, lines read, the newest line's time, firmware and port,
+              then up to 24 events (sequence, board and host time, value, I2C
+              duration, kind, three small arguments, six data bytes, the raw
+              line).
+  9 PLAY      (1.3) while a game exists (play_mode: --play, and always in
+              --talk): PlayView (presentation.h): phase, the options (colour,
+              clock minutes, bot seconds), the diagram (64 piece bytes), the
+              squares sensed, red, green and wrong, the last move, title and
+              sentence, alert, the player's clock, the bot's seconds left, the
+              moves so far, the digits, the lamps, START and UNDO, the two
+              boards' state, the squares that read.
+              1.4 appends, in this order (107 fixed bytes and three strings):
+              i32 game id | i32 plies played | i32 result | u8 in check |
+              u8 side to move | u8 held (the talk stopped the player's clock) |
+              32 bytes captured pieces (16 a side, 0 ends a list) | i32 eval
+              source | i32 eval (centipawns, + White) | i32 eval depth |
+              str bot name | str bot function | i32 bot depth | i32 depth being
+              searched | i32 depth cap | u64 nodes | u64 table hits | f64 nodes
+              a second | f64 seconds the last search took | str best line |
+              i32 options.bot (the bots table's row; 0 the strongest).
+              All zero means "not known": the view leaves that part out.
+              1.5 appends, read only when the section has more bytes:
+              f64 the bot's thinking time in this game | the search tree:
+              i32 depth being searched (0: no tree) | i32 newest completed
+              depth | u8 rows | u8 root moves past them | u8 row searched
+              now (255: none) | u32 positions below the root in that depth |
+              u32 the same for the completed depth | then each row (up to
+              48, the root's moves in search order): str move (SAN) | u16
+              score (i16, centipawns, + White) | u8 state (0 waiting, 1 being
+              searched, 2 searched) | u8 bound (0 exact, 1 at most, 2 at
+              least) | u8 flags (1 best so far, 2 from the table, 4 the
+              depth before's result) | u8 its depth | u8 replies | u8 searched
+              | u8 cut off | u8 best reply (255: none) | u32 positions below
+              it. 27 bytes without rows; 567 for the 30 rows of a
+              middlegame (make check_link). The worker writes the tree from
+              its recorder (visual_lab/live/live_tree.h, worker_tree.c).
+              1.6 appends, read only when the section has more bytes:
+              u8 the set-up row the dial turns (0 none, 1 the bot, 2 the
+              colour, 3 the clock, 4 the bot's time, 5 its depth).
+              1.7 appends: i32 the bot's depth limit (options.depth, 1-16;
+              0 its default) | i32 its Elo estimate (0: not known).
+              1.8 appends: u8 the bot's flags (1 no time limit: a fixed-depth
+              bot, its thinking time greyed out; 2 the estimate is a floor:
+              its depth is past the table's deepest, "EST. 1575+") | f64 while
+              it thinks, the seconds it has thought on this move.
+ 10 SECOND    (1.4, LINK_CAP_TALK) only while second.view is not AUTO (the
+              talk sends it in every STATE; the old loops never do, and no
+              section means AUTO, "as before"): LabSecond (presentation.h):
+              i32 view (0 AUTO, 1 PLAYER: the visitor's game, 2 TIMELINE: the
+              old companion views for the published time, 3 PAGE: the page
+              companion) | i32 companion (PAGE: 16 and up) | u32 epoch (+1 at
+              every change of slide, view or clock base) | u64 base_us | f64
+              base_seconds | f64 rate | i32 slide | i32 slides | str slide id.
+              The slide's clock on both displays (link_second_time):
+
+                  t = base_seconds + max(0, master clock now - base_us) * rate
+
+              base_seconds alone while rate is 0 (held, paused, warming).
+
+Every decoder brings what a screen indexes, formats or draws by into range
+before any view sees it: PLAY's phase, options, squares, clocks, counters and
+depths, the captured-piece lists (a byte that is not a pawn to queen of the
+other side ends its list), the evaluation (held to +-32000), the tree (a depth
+past 99 or no rows is no tree; a row's searched and cut never pass its replies,
+its best reply is one it searched, an unknown state or bound reads as waiting or
+exact; a newer peer's rows past 48 are counted, not kept), SECOND's view (an
+unknown one reads as AUTO), companion, base, rate and slide numbers. A known
+section shorter than this build expects is malformed: the STATE is refused and
+the display asks for a resynchronisation.
+
+Sent 30 times a second by default, and immediately when something discrete
+changes (pause, phase, seek, layer, waiting state; and in the talk a switch of
+view or companion, a new epoch, a change of rate, or a new clock base that moves
+the slide's clock by more than 20 ms, more than a frame of either CRT; a loop
+that re-bases the clock every frame without moving it does not make every frame
+urgent). A STATE of the show is about 1.9 kB, roughly 60 kB/s. With a game, 24
+board events, a selected tree node and the video's title in realistic text it is
+3,791 bytes (make check_link), about 114 kB/s at 30 a second.
+
+STATE is encoded into a buffer of LINK_STATE_MAX_BYTES, 16,384 bytes since 1.4
+(a receiver takes up to the 1 MiB payload limit). The largest STATE this build
+can make, every optional section present and every text field full to its last
+byte, is 10,221 bytes with 1.5's tree of 48 rows and 1.6's byte (9,116
+without the tree at 1.5; 9,089 at 1.4); make check_link builds it and fails above three quarters
+of the limit. A STATE that does not fit is never sent and never silent: the
+master counts it (LinkInfo.oversize), its summary line reads "LINK ERROR / N
+STATE messages too large to send (LINK_STATE_MAX_BYTES)" until it restarts, and
+its log and stderr say so at most once a second. The display goes stale and
+recovers with the next STATE that fits.
+
+THE SHOW'S INTERLUDE (1.1)
+
+With --show the master runs the outer loop: after every 2 presentation loops
+(2 chess turns) both CRTs go black (1 s), show the title card "Color Test
+1/2" or "2/2" (8 s), then play part 1 (0:00 to 4:20) or part 2 (4:20 to the
+end) of the video, and the presentation cuts into the next turn's tree. No
+pixels cross the cable: each Pi decodes its own copy of the file (an ffmpeg
+process, visual_lab/video.c) and draws title and video into its own frame.
+Both derive the interlude time from the master's clock exactly as playback
+does below:
+
+    t = base_seconds + (master clock now - base_us) * rate   (link_show_time)
+
+so title and video frames change on both CRTs at the same moment (within a
+refresh of each display). The frame shown is the one for video time
+start + (t - black - title), frames counted from the start of the file. A
+secondary that joins mid-video restarts its decoder there (ffmpeg -ss) a
+second ahead and shows black until that frame is due. Pause (Space on either
+display) sets rate 0; Tab skips to the next stage. While the section is
+present the presentation state is published with playback rate 0 and is not
+drawn. Its absence ends the interlude.
+
+PLAYBACK WITHOUT A PACKET PER FRAME (link_timeline.c)
+
+The two CRTs run at 70 and 60 Hz. The secondary estimates the master's clock
+from PING/PONG (the sample with the shortest round trip wins) and each frame
+shows
+
+    time = state.time + (master clock now - state clock) * playback rate
+
+slewing 15 % of any small error per frame and never stepping backwards while
+playing. It derives phase and phase time from that, using the durations in the
+message (the live tree duration changes during a turn). Rules:
+
+  * paused or waiting (rate 0): the display sits exactly on the master's time.
+  * epoch changed (seek, reset, new turn, clamped stall), or error > 0.25 s:
+    snap.
+  * no fresh state: extrapolate at most 0.5 s, then hold.
+  * never wrap the playlist locally. Only the master wraps, because wrapping
+    is what starts the next chess turn.
+  * a change of tree duration while a later phase plays keeps that phase's
+    local time continuous.
+  * duplicate, older or out-of-order sequence numbers are ignored.
+
+Things that are pure functions of time are recomputed on the secondary for
+smoothness: scan progress and the modelled acquisition snapshot, and the scope
+window. If the master is replaying a recording (and later, live UART data),
+its acquisition snapshot is authoritative and is used untouched.
+
+WHAT EACH MODE NEEDS
+
+  SEARCH  SEARCH section. The secondary shows the newest values; it has no
+          engine, no Stockfish and no search tree.
+  RFID    phase time, playback rate, the RFID reference, and RFID_SLICE: the
+          40 x 36 section at y = 0 (two gradient fields as 32-bit floats and
+          132 arrow vectors, about 12.6 kB). The master computes it with the
+          same code the secondary would (rfid_slice.c) so the picture is
+          identical; if no section arrives for 0.5 s the secondary computes it
+          itself. The other RFID instruments are computed locally from time.
+  BOARD   final board, move, acquisition snapshot.
+  SYSTEM  phase time, manual layer, final board, statistics; dashboards are
+          drawn locally. Recorded inputs arrive once as BLOBs.
+  SCOPE   VGA_CAPTURE: fifteen representative scanlines (every 80th row) of the
+          master's own frame as 6-bit codes, plus whole-frame statistics,
+          75 kB, sent when the master samples a new frame (four times in the
+          scope window and after a seek). The secondary rebuilds the moving
+          scope window from it every frame with the master's own function
+          (vga_signal_sample_raster), so both show the same trace.
+
+A new mode adds a capability bit, a STATE section and a renderer; it is only
+used when both ends advertise the bit.
+
+COMMANDS
+
+The secondary never changes the timeline itself. It sends:
+
+  SET_PAUSED(desired)   NEXT_PHASE(phase it was looking at)   RESET
+  STEP(-1|+1 second)    INSPECT (pause for the PCB explorer)   RESUME
+
+Each carries the sender's instance id and a sequence number. The master
+applies a sequence number at most once and answers COMMAND_ACK. A command that
+no longer makes sense is dropped: a pause request for an already paused show
+does nothing, and NEXT_PHASE for a phase the show has already left is ignored.
+If the connection drops before the ACK, commands younger than one second are
+sent once more after reconnecting; the sequence check makes that safe. No
+command can cause a chess move: only the master's own playlist wrap advances
+the turn. Both displays converge because every change comes back in STATE.
+
+ONE POINTER ACROSS BOTH CRTS (lab_input.c)   [written, not yet tried on hardware]
+
+  pointer = native   each Pi uses its own mouse and keyboard (default)
+  pointer = shared   set in the master's config/link.conf
+
+In shared mode both programs capture their local cursor and take relative
+motion. Devices on the secondary are reported to the master as INPUT. The
+master owns the single pointer, moves it across the virtual desktop described
+by secondary_side, and when it is on the secondary sends POINTER (position in
+the secondary's pixels, buttons, wheel, key edges). The keyboard follows the
+pointer. Crossing is refused while a button is held, so a drag never switches
+screens. Each display draws its own software cursor. If the link drops, the
+pointer comes home to the primary.
+
+Renderer sources are compiled with lab_input_redirect.h force-included, which
+renames the raylib input calls they already make to the shim. That is why no
+renderer was edited to support this.
+
+BOUNDS
+
+STATE and RFID_SLICE are latest-wins and are not queued behind unsent data.
+Commands, input and pointer events use fixed rings (32/64 entries). A peer more
+than 4 MiB behind is treated as gone. Messages are decoded with bounds checks
+and every array index is range-checked before a renderer sees it.
+
+CHECKS
+
+  make check_link     tests/link_test.c, 168,626 assertions: encoding,
+                      truncation and corruption, playback at 60 Hz against a
+                      70 Hz master, the SHOW section and interlude clock, and the
+                      real TCP path over loopback (handshake, resync, reconnect
+                      in both directions, discovery, rejection, command dedup,
+                      the interlude reaching the display with an agreeing
+                      clock). 1.4: PLAY's player fields and SECOND in every
+                      combination with the other sections, every clamp, 20,000
+                      corrupted talk STATEs, the largest possible STATE, STATUS
+                      view, the slide's clock, the allow range (and a refusal
+                      over loopback), a view switch reaching the display at once
+                      and both displays agreeing on the slide's clock.
+                      Then tests/link_oversize_test.c (built with a 4,096-byte
+                      limit: the loud error), and config/link.conf read by the
+                      program's own reader (allow, discovery, bind).
+                      On this Mac no beacon leaves the machine
+                      (LAB_LINK_TEST_LOCAL). The two timed checks hold ten
+                      times their target there (20 ms, 2 ms);
+                      LAB_LINK_TEST_STRICT=1 holds the targets themselves.

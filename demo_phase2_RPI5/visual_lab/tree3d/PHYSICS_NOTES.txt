@@ -1,0 +1,297 @@
+RFID reduced physical model — scope, equations, assumptions, validation
+
+This module replaces presentation-only field curves with a field calculated from
+specified loop currents. It remains a reduced educational model. It does not solve
+the actual PCB's distributed matching network, conductor/FR4 material response,
+the tag rectifier/regulator, charge accumulation, or the reader's proprietary AFE.
+Its voltage/current magnitudes are simulated, not measured project data.
+
+Hardware/protocol evidence
+
+The imported native schematic identifies ST25R100-CMET, SPI host connections,
+and a 27.12 MHz crystal. ST's reader datasheet describes NFC-A at 106 kbit/s.
+ST AN6065 explains reader antenna equivalent circuits and matching design; the
+simple series tuning below is an abstraction, not a reconstruction of that BOM.
+https://www.st.com/resource/en/datasheet/st25r100.pdf
+https://www.st.com/resource/en/application_note/an6065-antenna-design-for-st25r200-and-st25r100-devices-stmicroelectronics.pdf
+
+The package BJ215COIN25MM-50 is advertised as NTAG215; package identity has not
+been verified using GET_VERSION or an originality-signature read. NXP specifies
+13.56 MHz operation, nominal 106 kbit/s, and 50 pF input capacitance. READ returns
+16 memory bytes plus CRC and assumes tag selection has already occurred. The
+existing illustrative payload and CRC are retained. NXP sections 9.2 and 10.2
+specify framing and minimum READ frame delay n = 9. Figure 14 measures delay from
+the END of the last reader modulation pause to the start of tag modulation;
+this is not a delay appended after the entire 39-cell reader frame.
+https://www.nxp.com/docs/en/data-sheet/NTAG213_215_216.pdf
+https://www.amazon.com/dp/B0CLNPV8NZ
+
+Timeline (physical seconds are always double precision)
+
+The selected 80-second Balanced timeline follows the 15-second tree, making a
+95-second playlist. The first 4 seconds show causal arrival through 0.2 ns.
+Seconds 4-6 smoothly move to the carrier-viewing rate; steady inspection follows
+at 6-16 seconds, with exactly eight carrier cycles elapsed at 16 s.
+Energization integrates a smooth interpolation of LOG SPEED. The rate grows
+multiplicatively through ns/s, us/s and ms/s, rather than jumping immediately
+to a large fraction of the final physical rate.
+
+RFID display seconds    event
+16-24                   acceleration
+24-26                   cruise
+26-32                   braking; physical READ start = 5 ms at 32 s
+32-36                   READ command
+36-39                   frame delay
+39-48                   reply start and approach to the first payload edge
+48-53                   load microscope, first edge through +0.2 ns
+58 / 62 / 66            first / second / third payload bit complete
+66-80                   remaining reply, parity, CRC, and end cell
+
+Positive log-speed spans are normalized by integrating their rates (32-point
+Gauss-Legendre quadrature); a smooth log bump preserves endpoint rates while
+landing on each required physical event. Physical time and speed remain
+continuous. Completion at 80 s has 164 reply cells, 128 payload bits, 18 bytes,
+and CRC; the endpoint rate is zero. No extra RF pulses or time resets occur.
+
+The 5 ms energization interval is an illustrative presentation choice, not measured
+firmware timing or a demonstrated activation transaction. Anticollision/selection
+is intentionally omitted; the READ is explicitly an already-selected-tag example.
+The READ's last parity bit is1, so FDT=(9*128+84)/13.56 MHz=91.150442 us. Its last
+pause ends at 36.75 cells after command start. Thus the full39-cell frame and FDT
+overlap in their timing reference, as the source diagram requires. The reply
+occupies 164 cells or 1548.082596us. Cell 0 is SOF; cells 1–162 carry coded bits;
+cell 163 is the unmodulated end cell. Completed payload count excludes CRC/parity.
+
+Lumped circuit and geometric assumptions
+
+Reader: four closed square filament turns, outer 35 mm, turn pitch 0.6 mm, z=0.
+Tag: five closed circular turns, outer radius 10.8 mm, pitch 0.6 mm, z = 10 mm.
+Both currents are positive counterclockwise viewed from+Z. The tag disk diameter
+is 25.4 mm elsewhere in the renderer. The inlay winding/gap are illustrative; tag
+inlay CAD was not supplied. The native PCB is rendered separately. Filament turns
+omit spiral interconnects and leads. Self L/R below are independent illustrative
+lumped parameters, not extracted from these simplified filaments. In particular,
+this model must not be used to infer the real coin's turn count or self inductance.
+
+Reader L1=1.0 uH, R1=5 ohm (combined coil/source loss), series C1=137.76 pF to tune
+atfc. Tag C2=50 pF, L2=1/(omega^2*C2)=2.755 uH, winding R2=4 ohm. The tag shunt
+load switches between 2000 ohm and 1200 ohm (extra 3 kohm in parallel). Source is 1 V peak.
+These load/resistance/voltage values are assumptions; no reader output level,
+coil impedance, tag load state, or field strength was measured.
+
+M is numerically integrated from the geometric loops using the Neumann integral:
+M=mu0/(4*pi) double_integral(dl1 dot dl2 / distance).
+The chosen geometry gives M=0.130133uH and k=M/sqrt(L1*L2)=0.078399.
+Reference derivation: University of Nebraska, E. Tsymbal electrodynamics notes,
+section 7 equation 7.62.
+https://unlcms.unl.edu/cas/physics/tsymbal/teaching/EM-913/section7-Electrodynamics.pdf
+
+Using peak phasors with exp(+j*omega*t):
+Zc = 1/(1/Rload + j*omega*C2)
+Z2 = R2 + j*omega*L2 + Zc
+Z1 = R1 + j*(omega*L1 - 1/(omega*C1))
+Zref = (omega*M)^2 / Z2
+I1 = Vsource/(Z1+Zref)
+I2 = -j*omega*M*I1/Z2
+
+Both load endpoints and intermediate conductances are solved. Analytical complex
+derivatives dI/d(load_switch) are used when forming dI/dt; numerical finite
+differences are used only as an independent test. The load switch has a causal
+20 ns smoothstep edge. Its 847.5 kHz switching occurs only in the active Manchester
+half-cell. Therefore changes to I1 and the secondary field arise from the
+changed load/coupling equations, not an arbitrary decorative reply wave.
+
+Current turn-on is a prescribed critically damped envelope
+E(t)=1-(1+t/tau)*exp(-t/tau) for t > 0, zero otherwise,
+with tau=2*L1/Re(Z1+Zref_off)= 224.668 ns. ASK edges pass through the same response.
+This finite ring-up avoids invented finite-amplitude fields at the first arrival.
+It is an envelope approximation, NOT the exact transient solution of the coupled
+RLC differential equations. Time-varying phasors approximate the modulated circuit;
+transient energy conservation is not claimed. The power-balance test applies to
+steady sinusoidal endpoints. Tag turn-on waits for the minimum geometric
+source-to-tag flight time(37.217 ps); reader baseline reaction waits a roundtrip,
+and load-change reaction at the reader waits one return flight. This causal timing
+is combined with a quasi-static mutual-inductance circuit, not a distributed port
+solution. All points on each prescribed closed source loop activate together,
+which is an ideal distributed-drive assumption, not a solved PCB feed wave.
+
+Retarded magnetic field
+
+For every directed filament segment, with R=observation-source and tr=t-|R|/c:
+B = mu0/(4*pi) sum [ (dl cross R)/|R|^3 * I(tr)
+                    + (dl cross R)/(c*|R|^2) * dI/dt(tr) ].
+The first current term AND derivative term are retained. There is no artificial
+moving front mask: zero current before source activation makes the first arrival
+causal. Reader and secondary tag contributions are calculated separately and
+superposed. The formula is the magnetic Jefimenko equation for prescribed currents,
+not a complete Maxwell material solve. Reference: UT Austin electromagnetic
+potentials lecture notes, equation 65 and surrounding discussion.
+https://web2.ph.utexas.edu/~vadim/Classes/2026s/poten.pdf
+
+Direct rfp_field uses 656 midpoint segments with individual retarded times. The
+filament singularity is regularized within 0.15 mm of a segment midpoint; views
+inside that radius are not quantitatively meaningful. Coordinates are metres,
+current amperes, derivatives A/s, B tesla, voltage volts. Constants use vacuum c
+and mu0. Ground planes, ferrites, losses/material scattering and electric fields
+are not solved. Thus the calculated field corresponds to the declared ideal loops,
+not an independently verified real-board field map.
+
+Fast field kernels share 128 global delay samples spaced 10 ps. A segment's delay is
+rounded UP, giving conservative causal arrival with at most 10 ps extra delay
+(about 3 mm light travel). Sparse bins aggregate the two vector coefficients.
+RfpPreparedFrame computes current/derivative samples once; applying each kernel
+requires only multiply/adds, no trigonometric calls. Kernel size 1348 bytes; a 40k
+volume uses about 54 MB and measured about 1.8 ms per complete field evaluation on
+this development laptop. Range is limited to 1.27 ns source-observer delay;
+rfp_kernel_init returns false outside the domain or if storage would overflow.
+
+RfpField.reference_t includes the powered tag at its unmodulated load, at the SAME
+source drive and phase. delta_t=total-reference isolates load modulation, including
+both reader reaction and secondary change. no_tag_t is the driven reader alone;
+tag_effect_t=total-no_tag measures the whole tag-presence effect. These definitions
+prevent a colored difference layer being mislabeled as an independently transmitted
+field. Renderer sensitivity/visual gain must be shown whenever weak fields/deltas
+are magnified. Logarithmic color does not change the physical returned B values.
+
+Receiver observer
+
+receive_v is a deliberately ideal coherent observer at a virtual 1-ohm reader-current
+sense point, NOT a voltage on a specified ST25R100 pin. Project the reader-current
+phasor change onto its endpoint modulation direction, then subtract the half-duty
+DC term during active subcarrier bursts. This produces a smoothed switched-load
+waveform in volts, with actual 847.5 kHz content and harmonics. Its nominal fundamental
+peak is (2/pi)*abs(I1_on-I1_off) volts. No random signal or fabricated RF capture is
+inserted. Diagnostics sample these volts directly for their DFT and half-bit energy
+decisions; the old normalized pedagogical waveform is not reused as physical data.
+
+Validation
+
+Compile rfid_model.c + rfid_physics.c + tests/rfid_physics_test.c, with include path
+tree3d. Tests check a circular loop against its analytical on-axis field, strict
+pre-arrival zero, tiny early current, passive steady-state power balance, changed
+reflected load/current, analytical derivatives against independent finite
+differences, monotonic timeline and exact first-three-bit boundary, all 162 decoded
+bit decisions from modeled receive voltage, fast kernel versus exact retardation,
+and representative 40k-point kernel throughput. These validate implementation of
+this reduced model; they do not validate the assumed circuit against hardware.
+
+Aliasing and carrier RMS
+
+The accelerated reply cannot faithfully show every 13.56 MHz carrier cycle at a
+60 Hz display refresh. rfp_prepare_quadrature prepares the SAME retarded physical
+times, current envelopes, load states and derivatives with a pi/2 carrier phase
+offset. For each point, sqrt((|B0|^2+|B90|^2)/2) is the local carrier RMS with
+frozen modulation envelope. It does not sample a future quarter-cycle, which could
+cross a load edge. Near rapid edges this frozen-envelope result is a display
+summary, not an exact integral of the changing field over the following cycle.
+rfp_prepare_phase also accepts any phase offset; choosing -omega*t provides the
+phase-zero member of this quadrature pair, with all spatial retardation retained.
+The renderer uses it only to form scalar RMS summaries. Field-line directions and
+3D arrows always use the actual instantaneous physical time and carrier phase;
+they continue reversing even when the display cannot resolve individual cycles.
+Their apparent flicker/aliasing is not an accurate visible carrier frequency.
+Tests verify RMS phase invariance and absence of future load leakage.
+
+At faster playback even subcarrier switching can alias. rfp_prepare_load_phase
+provides counterfactual held-off and held-on load solutions at the same physical
+time and envelope, with zero load-switch derivative. Combining each endpoint's
+two carrier quadratures with weights(1-duty,duty), where duty=0.5*Manchester_gate,
+gives a local carrier-plus-subcarrier RMS approximation. The Manchester envelope
+is frozen, and the finite20 ns transition interval is omitted from this weighted
+endpoint summary. This is useful after energization for a stable field-strength
+cloud; it is not the instantaneous field or an exact transient RMS. Diagnostic
+traces and spectra continue sampling the actual switched model. The forced-load
+API does not alter the underlying protocol or future timeline. Tests compare its
+held-on endpoint to an actual settled on interval, held-off to the unmodulated
+reference, and verify pre-source darkness.
+
+Load-response propagation microscope
+
+RFP_LOAD_FRONT maps RFID display seconds 48-53 to the first payload load edge
+and the following 0.2 ns. The example's first payload bit is 1, so the subcarrier load
+starts switching at rx_start_s + bit_s. This interval shows the existing modeled
+load change, secondary field and delayed reader reaction; it does not insert an
+extra signal or reset the powering field. delta_t compares against the same
+powered tag with its load modulation disabled. At these early times the 20 ns
+switch edge has changed the conductance only slightly, so a displayed large
+sensitivity/gain is required and must be labeled. Source-to-observer field delay
+uses the same Jefimenko kernels as startup. The physical response is still the
+explicitly approximate coupled-envelope model described above. Tests confirm a
+local load change precedes reader current reaction, and that an observer sees no
+load-induced field difference before its source flight time.
+
+Volume display and sensitivity
+
+The renderer samples 40 x 40 x 36 points across x/y = -39..39 mm and
+z = -31..43 mm, relative to the selected reader coil. A trilinearly filtered
+floating-point 3D texture is ray-marched at 0.72 mm intervals. Texture coordinates
+map physical grid nodes to texel centers, matching CPU vector interpolation.
+The approximately 2 mm spatial grid and 10 ps delay bins limit visible wavefront
+precision; this is not an infinitely resolved propagation movie.
+
+The selected spatial-gradient view encodes |grad |B||, the spatial slope of the
+displayed scalar magnitude. Central differences use millimetres in their
+denominators, giving T/mm; boundary samples use one-sided differences. Repeating
+colors emphasize spatial changes. This is not dB/dt, energy density or emitted
+visible light. The approximately 2 mm grid bounds spatial detail.
+
+The total-field magnitude scale follows the existing continuous startup ramp
+from 1 pT to 100 uT, then stays fixed. Its gradient scale is 0.3 times that per mm.
+During the load microscope the view automatically switches to the gradient of
+|delta B|, where delta B=total-reference and reference is the same powered tag
+with modulation disabled. Delta uses its own adaptive magnitude upper bound
+max(1 pT, 1.2 * peak_delta), also multiplied by 0.3/mm for its gradient upper bound.
+The displayed scale and peak identify which quantity is visible.
+
+Two-second image crossfades enter this difference view before the microscope
+and leave it after the microscope. The two quantities are ray-marched separately
+at their own scales; premultiplied image colors and alpha are mixed afterward.
+No interpolated magnetic field is presented as physical data. The indicator and
+legend name the automatic mode and identify a crossfade while it is in progress.
+There is no D/manual difference option or plane in the 3D view. A companion
+window shows a separate, calculated central x/z section.
+
+The gradient's input scalar blends from instantaneous magnitude toward local
+frozen-envelope carrier RMS as nominal simulated cycles per screen frame rise;
+it then incorporates the held-load subcarrier summary at faster rates. Squared
+magnitudes are blended before taking a square root. These are display summaries,
+not transient exposure integrals. Physical diagnostic traces are unchanged.
+
+Thirty-two field-line seeds are integrated in both directions along the total
+instantaneous B field. A 6 x 6 x 6 grid adds 216 arrows throughout 3D space. They keep
+the instantaneous phase even at unresolvable speeds, and retain their own total
+field scale when the gradient cloud changes to delta. Curves may terminate at
+the finite plotting boundary; they are not trajectories of material or photons.
+
+Camera motion is independent of the physical clock. One deterministic path
+rotates in one direction at roughly one revolution per 15 display seconds.
+It starts at about 0.14 rad (8 degrees), dips beneath the board during the
+energization interval, and returns to the low angle by RFID second 32. It stays
+low until the final third. Endpoints are 112 mm from the target (1.25x the former
+magnification); closest approach is 46.667 mm (0.75x the former magnification).
+At seconds 56-60 it rises to a 71.6-degree PCB overview, recenters on the board,
+and widens the framing for the layer inspection. It returns to the tag-focused
+38-degree view by second 76. Pause/scrub and manual offsets remain available.
+
+At RFID seconds 60-70, the copper cycles through ALL,L1,L2,L3,L4 twice, one
+second per state. All layers are shown outside that interval. This inspection
+does not modify source currents, coupled loads, field kernels or protocol,
+and does not model antenna switching.
+
+SECONDARY FIELD SECTION
+The 1024x768 companion display evaluates 40x3x36 retarded field samples (about
+5.5 MiB of kernels) around y=0, rather than constructing a second full volume.
+Its center x/z plane uses central x/y/z differences of scalar strength, in T/mm.
+The two neighboring y planes preserve the full 3D gradient at the section.
+The physical clock, instantaneous vectors, carrier RMS/subcarrier summary,
+logarithmic three-decade color palette, and automatic delta crossfade match
+those of the primary display. The primary also publishes its adaptive delta
+scale, so a different peak in the smaller section cannot change the colors.
+Bilinear interpolation precedes the gradient palette/contour shader.
+
+Section opacity is a presentation transfer function, not the density of matter
+or an electromagnetic attenuation law. PCB and tag lines identify their
+physical intersections with the section; the arrows are total instantaneous B.
+Drive/EMF, coherent receive voltage/bit energy, and the receive DFT move to the
+right of this section. Their physical sampling and existing numeric checks are
+unchanged. Reader/tag values and recovered bytes remain on the primary display.

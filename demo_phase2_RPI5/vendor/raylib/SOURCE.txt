@@ -1,0 +1,6 @@
+raylib 5.5 with one change by this project, applied by tools/setup_raylib.py:
+  src/rlgl.h, rlDrawRenderBatch: the four batch vertex uploads use glBufferData
+  (fresh storage) instead of glBufferSubData. Marked "ece453-batch-orphan-1" in the source.
+License: LICENSE (zlib).
+https://codeload.github.com/raysan5/raylib/tar.gz/refs/tags/5.5
+Archive SHA256: aea98ecf5bc5c5e0b789a76de0083a21a70457050ea4cc2aec7566935f5e258e

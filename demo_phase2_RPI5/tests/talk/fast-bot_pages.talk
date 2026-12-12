@@ -1,0 +1,39 @@
+# The bot pages on the stored search (lane fast-bot; bot.md 2.6 to 2.11 and 2.13): each of the six
+# technique pages and the piece tables plays its motion to the held frame, and the held frame is
+# pictured. Then a click on the tables' N chip shows the knight's tables. With no stored search
+# (talk_session/) the technique pages draw the recorded fixture's cuts, or their "not available"
+# frame where the fixture has no example; the run passes either way. Pictures go to $LAB_TALK_CAPTURE.
+#! seconds 120
+slide bot_two_parts
+expect slide=bot_two_parts
+until held
+expect play=held
+shot bot_two_parts_held.png
+slide bot_alphabeta
+until held
+expect play=held
+shot bot_alphabeta_held.png
+slide bot_ordering
+until held
+expect play=held
+shot bot_ordering_held.png
+slide bot_tt
+until held
+expect play=held
+shot bot_tt_held.png
+slide bot_deepening
+until held
+expect play=held
+shot bot_deepening_held.png
+slide bot_quiescence
+until held
+expect play=held
+shot bot_quiescence_held.png
+slide eval_tables
+until held
+expect play=held
+shot eval_tables_held.png
+click 170 178
+wait 1
+shot eval_tables_knight.png
+quit

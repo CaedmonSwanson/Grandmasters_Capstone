@@ -1,0 +1,69 @@
+# The smoke run (platform.md T6: spine.md T2 as a file, with the PCB header): keys, clicks and the
+# tool windows end to end, in one start of the talk, as the presenter uses them. Space and NEXT move
+# through the deck; T turns the presenter's override of the second display on, and it stays on over
+# every slide change until T again (the user's rule of 2026-12-06); a slide that ends in a hold says
+# play=held; SOURCE CODE opens with a click and holds the slide's clock (covered=1) until Esc closes
+# it; PCB, GAME and COLOR open and close; Ctrl+Q, then Enter, ends the talk with status 0.
+# "link up" stands in for the second display in a --single run (make talk_script); in a pair run
+# (make talk_pair) the link is real, and the 9 s on the looping overview give the second display the
+# time to connect. Four pictures of the main CRT are saved on the way (LAB_TALK_CAPTURE).
+#! seconds 120
+expect slide=title
+frames 3
+shot smoke_title.png
+key SPACE
+frames 2
+expect slide=sys_overview
+wait 9
+click @next
+frames 2
+expect slide=rfid_board
+link up
+slide rfid_board
+frames 2
+key T
+frames 2
+expect second=slide
+shot smoke_rfid_board_taken.png
+slide rfid_field
+frames 2
+expect second=slide
+slide rfid_smith
+frames 2
+expect second=slide
+key T
+frames 2
+expect second=player
+slide ctrl_board
+wait 4
+expect play=run
+shot smoke_ctrl_board.png
+click @code
+frames 3
+expect tool.code=1
+expect covered=1
+shot smoke_code_open.png
+key ESC
+frames 2
+expect tool.code=0
+expect covered=0
+key B
+frames 2
+tool pcb close
+frames 2
+expect tool.pcb=0
+key G
+frames 2
+tool game close
+frames 2
+expect tool.game=0
+tool color open
+frames 2
+expect tool.color=1
+tool color close
+frames 2
+expect tool.color=0
+log
+key CTRL+Q
+frames 2
+key ENTER

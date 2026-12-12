@@ -1,0 +1,9 @@
+# The chessboard for scan-live_pair.talk (lane scan-live; CONTRACT.md 10.8): control_board_fw's pty_board
+# with its simulated chessboard, every piece on its real tag, in a position that is not the start: e2-e4,
+# d7-d5 and the b1 knight lifted off the board.
+send start
+expect "visitor's game is ready" 60
+wait 1
+send move e2e4
+send move d7d5
+send lift b1

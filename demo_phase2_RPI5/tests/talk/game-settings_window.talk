@@ -1,0 +1,48 @@
+# The GAME window's controls with the mouse (lane game-settings): over a slide, the presenter sets the
+# game up with the window's buttons (CLOCK 10, BOT TIME 3, the bot's ">" arrow: the second bot), starts
+# it with START, and after a move each ends it with NEW GAME and takes it up again with BACK TO GAME.
+# Played by game-settings_window.board on pty_board's chessboard; the board file checks every step in
+# the log ("Play: game ..." lines). Pictures: game-settings_gw_back.png (set-up with BACK TO GAME) and
+# game-settings_gw_restored.png (the game back).
+#! board game-settings_window.board
+#! seconds 120
+tool game open
+expect tool.game=1
+wait 4
+click 1163 912
+wait 0.3
+click 1130 974
+wait 0.3
+click 1542 1036
+wait 0.5
+game log
+wait 2
+click 926 776
+wait 0.5
+game log
+wait 3
+game log
+wait 12
+game log
+click 1302 776
+wait 1
+game log
+shot game-settings_gw_back.png
+click 1422 128
+wait 1
+game log
+wait 1
+game log
+shot game-settings_gw_restored.png
+# the window closes and opens with the header's GAME button and with G
+click @game
+wait 0.3
+expect tool.game=0
+key G
+wait 0.3
+expect tool.game=1
+key ESC
+wait 0.3
+expect tool.game=0
+log
+quit

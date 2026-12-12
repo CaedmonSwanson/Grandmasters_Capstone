@@ -1,0 +1,81 @@
+# The SYSTEM window slides (lane loop-b2): each drawn from the SYSTEM tour at its window with its scene
+# options, never the stub card; pictures for review go to $LAB_TALK_CAPTURE. title, sys_overview and
+# finale loop and are never held; ctrl_board and power_board play to their hold; power_board's first
+# frame (SYSTEM 38) is already its own board, since the tour's glide from the input board (36-38) is left
+# out: the slide before it is ctrl_board. vga_adapter plays its first window, cuts into its second and
+# loops it (its log says when the scope's raster is sampled: once, at the cut, not at a wrap);
+# input_live sweeps back and forth over a whole minute and is never held (the second display is given
+# SYSTEM 29.0 at rate 0 the whole time; the log says so). input_live is timed with waits, not seeks: a
+# seek reads its clock at the scene's rate 1, the stage plays at 0.4. After each slide change a short
+# wait lets the GUI's own motion (the strip's tick, 0.2 s) settle before a seek.
+#! seconds 200
+slide title
+wait 0.4
+expect slide=title
+seek 2
+frames 3
+shot title_t002.png
+resume
+wait 6
+expect play=run
+slide sys_overview
+wait 0.4
+seek 2
+frames 3
+shot sys_overview_t002.png
+seek 6
+frames 3
+shot sys_overview_t006.png
+resume
+wait 9
+expect play=run
+slide ctrl_board
+wait 0.4
+seek 7
+frames 3
+shot ctrl_board_t007.png
+seek 20
+frames 3
+shot ctrl_board_sweep.png
+resume
+wait 2
+expect play=run
+slide power_board
+wait 0.4
+seek 0
+frames 3
+shot power_board_t000.png
+seek 8
+frames 3
+shot power_board_t008.png
+until held
+shot power_board_held.png
+expect play=held
+slide vga_adapter
+wait 0.4
+seek 4
+frames 3
+shot vga_adapter_t004.png
+seek 12
+frames 3
+shot vga_adapter_t012.png
+restart
+wait 23
+expect play=run
+expect slide=vga_adapter
+slide finale
+wait 0.4
+seek 2
+frames 3
+shot finale_t002.png
+resume
+wait 9
+expect play=run
+slide input_live
+wait 10
+shot input_live_t010.png
+wait 55
+expect play=run
+expect slide=input_live
+log
+quit

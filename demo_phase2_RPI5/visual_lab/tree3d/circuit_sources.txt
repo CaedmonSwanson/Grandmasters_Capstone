@@ -1,0 +1,94 @@
+CIRCUIT DIAGNOSTICS PROVENANCE — 2026-11-13
+
+Native source files
+  altium_files/ECE453-Power - Copy/{02-Power-V3P3,03-Power-V5P0,
+     04-Power-Connectors}.SchDoc and ECE453.PcbDoc
+  altium_files/Chessboard-Control-Board/{Top,Board Breakout,MCU-Setup,
+     Ethernet SPI,Ethernet Power}.SchDoc and Rules.PcbDoc
+  altium_files/Sensor-Board-Control-Board/{02-MCU-Setup,03-Sensors-IO,
+     04-7-Segment-Disp}.SchDoc and Rules.PcbDoc
+  Parsed using existing export_schematics.read and build_assets.Board.
+  Repeated designators in hierarchical sheets must retain component instance ID.
+
+Power
+  U300 TPS543820RPYR; L300 IHLP2525CZER1R0M01 = 1 uH.
+  C308,C309,C310,C311 = 22 uF each on V5P0: 88 uF local buck output.
+  C200 adds 10 uF at the LDO input; C201+C202=20 uF at V3P3.
+  R305=4.7k (FSEL→GND): 2.2 MHz. R304=14.3k (MODE→GND): 2 ms
+  soft start / high current limit / 4 pF ramp setting.
+  IMPORTANT native BOM / net mismatch: R301=10k lies V5P0→FB;
+  R303=90k lies FB→GND. 0.5*(1+10/90)=0.5556 V, not the rail's
+  intended 5 V. 90k top / 10k bottom would yield 5 V. C312=22uF is
+  between FB and V5P0, an unusually large feed-forward value. Do not
+  silently correct these exports or claim that their target rail is validated.
+  Rechecked independently by building a SchDoc wire graph and comparing each
+  pin to PcbDoc nets, with source UNIQUEID matching. Reproduce with:
+    visual_lab/import/.venv/bin/python visual_lab/tools/audit_power.py
+  0.5556V is the divider's nominal target, not a measured or guaranteed stable
+  output: minimum on-time, large C312 and closed-loop stability are unassessed.
+  Viewer labels graphs as an ideal 5V target model, with BOM review visible.
+  U200 TLV1117LV33DCYT is a linear 3.3V regulator powered from V5P0.
+  12V input, 0.8A buck load, 0.3A LDO load, and aggregate 5mOhm capacitor
+  ESR are scenario assumptions. Capacitor DC bias/ESL and silicon control
+  dynamics are not characterized. The startup graph is a target envelope,
+  and the droop plot is charge conservation before feedback responds.
+  No SPICE/HSPICE or bench measurement is claimed.
+  https://www.ti.com/lit/ds/symlink/tps543820.pdf
+    Table7-1, Table7-4, sections7.3.3,8.2.1.2.2–3.
+  https://www.ti.com/lit/ds/symlink/tlv1117lv.pdf
+
+Connections and control
+  Four distinct J200 FFC instances on chess controller: A0,A1,A2,A3.
+  Molex502244-2430,24contacts,0.5mm pitch. Each branch has its own
+  MOSI/MISO/SCLK, CS0..3, SCL/SDA and IRQ. RFID J600/J601 continue
+  the bus; connector orientations/pin numbering differ between ends.
+  CHESS J400 and SENSOR J302 RJ45:1=MOSI,2=MISO,3=SCLK,4=CS0/SS0.
+  Pins5..8 unconnected in the PCB: no Ethernet PHY or Ethernet protocol.
+  POWER J602 / CHESS J300..303 / SENSOR J100 RJ45 rail pinout:
+    1,2=3V3;3,6=V_USR(12V scenario);4,5=GND;7,8=5V.
+  These power and SPI uses must not be plugged into ordinary Ethernet
+  equipment. Sensor and chess control share ground through rail cabling.
+  Raspberry Pi has independent USB-C power, never this board's 5V branch.
+  U100 CY8C624AAZI-S2D44 on chess controller, separate SPI banks for all
+  four chains and upstream link. Native20MHz ECO is a reference clock;
+  the product's150MHzCPU maximum is not an asserted firmware clock.
+  https://www.infineon.com/part/CY8C624AAZI-S2D44
+  Sensor U300 CYBLE-416045-02:SCB2 receives upstream SPI; SCB5_P5.0_RX
+  and SCB5_P5.1_TX connect U305 KitProg3 J6.1/J6.2; USB-UART connects
+  the Pi's USB-A port. 115200 baud is a demonstration configuration;
+  8N1 matches KitProg3. No unknown firmware registers are fabricated.
+  https://documentation.infineon.com/modustoolbox/docs/installing-and-using-kitprog3
+  https://documentation.infineon.com/modustoolbox/docs/kitprog3-design
+  SCB6 I2C connects U700 and U800..803 TCA9534A expanders plus TAS5441.
+  U700 reads controls; U800..803 drive VDMR10C0 seven-segment digits.
+  Three-pad zero-ohm strap options select addresses; assembly settings
+  unknown. Display 0x38..0x3F as address range, not individual assignments.
+  TCA9534A register0 input,1 output,2 polarity,3 direction; direction1=input.
+  https://www.ti.com/lit/ds/symlink/tca9534a.pdf
+
+Real data adapters
+  Acquisition inventory uses acquisition_model.h fixture/replay events.
+  Power CSV: LAB_POWER_TRACE=/absolute/path.csv, columns:
+  time_s,vin_v,v5_v,v3_v,i5_a,i3_a
+  A header is optional, lines beginning # are comments, time is monotonic.
+  Measured/pushed samples use circuit_power_feed(); renderer interpolates
+  the timestamps without synthesizing missing registers or measurements.
+  CSV loading is atomic: malformed, nonfinite or nonmonotonic samples reject
+  the entire new source, preserve the previous source and show TRACE REJECTED.
+  CSV means imported recording, not independently verified bench measurement.
+  Successful loads replace earlier traces and retain input timestamps.
+  Live network/serial backend is intentionally a later integration step.
+
+Proposed host contract (not pre-existing MCU firmware)
+  system_packet.h serializes a complete acquisition board when available,
+  otherwise the checked chess recording. EC45 / version1 / BOARD_STATE10 /
+  sequence16 / payload-length66 / 64 piece codes / move from,to / CRC16.
+  CRC16-CCITT-FALSE is followed by COBS framing with a zero delimiter.
+  The packet is76 raw bytes and78 framed bytes. Framing, payload validation,
+  and CRC are checked by lab_state_decode. Payload and CRC do not change
+  merely because the packet passes another PCB. Acquired identities are
+  enrolled before serialization; the move field is host interpretation.
+  If an imported acquisition differs from the chess fixture, move bytes are
+  FF/FF (unknown) rather than falsely retaining that fixture's move.
+  SPI receive/request roles and polling strategy are a software proposal.
+  No Ethernet PHY is claimed for the RJ45 SPI link.

@@ -1,0 +1,128 @@
+# A fixed-depth bot has no time limit (lane bots-depth; the user, 2026-12-09: "they just search to whatever
+# depth you set, if it takes forever, that's the user's mistake to fix"). Played by bots-depth_fixed.board on
+# pty_board's chessboard, dial and push, with the Pi 3B+ project's own second display on a loopback port. The
+# visitor sets the game up with the input board alone: the default bot at 16 plies, its time to 1 s, then
+# pc_tb_MVV_LVA at depth 8 (its time greyed: NO TIME LIMIT; the push passes over it); GO, e2-e4: the bot
+# searches, and the visitor's NEW GAME (the start position on the board, then GO) stops it mid-search; GO,
+# e2-e4 again: it searches depth 8 to its move, past the old watchdog's 1 + 5 s. A slide change every 2-3 s gives the second display's pictures as it
+# goes (shots/second_NNN_<slide>_player_t0.5.png): the set-up with the time greyed, the bot thinking with
+# the seconds counting up. The main CRT's GAME window is open over the slides: bots-depth_gw_setup.png
+# during the set-up, bots-depth_gw_thinking.png while the bot thinks; two clicks on its time row: 3 s for the
+# default bot (taken), the greyed 20 for pc_tb_MVV_LVA (nothing changes).
+#! pair
+#! board bots-depth_fixed.board
+#! env LAB_SECOND_SHOT_TIMES=0.5
+#! seconds 170
+tool game open
+wait 3
+game log
+click 1130 930   # the GAME window: the bot's time 3 s (the default bot: the click changes it)
+slide sys_overview
+wait 2
+game log
+slide engine_speed
+wait 2
+game log
+slide sys_overview
+wait 2
+game log
+slide engine_speed
+wait 2
+game log
+slide sys_overview
+wait 2
+game log
+slide engine_speed
+wait 2
+game log
+slide sys_overview
+wait 2
+click 1334 930   # its greyed 20 (pc_tb_MVV_LVA, no time limit: the click changes nothing)
+game log
+slide engine_speed
+wait 2
+game log
+slide sys_overview
+shot bots-depth_gw_setup.png
+wait 2
+game log
+slide engine_speed
+wait 2
+game log
+slide sys_overview
+wait 2
+game log
+slide engine_speed
+wait 2
+game log
+slide sys_overview
+wait 2
+game log
+slide engine_speed
+wait 2
+game log
+slide sys_overview
+wait 2
+game log
+slide engine_speed
+wait 2
+game log
+slide sys_overview
+wait 2
+game log
+slide engine_speed
+shot bots-depth_gw_thinking.png
+wait 2
+game log
+slide sys_overview
+wait 2
+game log
+slide engine_speed
+wait 2
+game log
+slide sys_overview
+wait 2
+game log
+slide engine_speed
+wait 2
+game log
+slide sys_overview
+wait 2
+game log
+slide engine_speed
+wait 2
+game log
+slide sys_overview
+wait 2
+game log
+slide engine_speed
+wait 2
+game log
+slide sys_overview
+wait 2
+game log
+slide engine_speed
+wait 2
+game log
+slide sys_overview
+wait 2
+game log
+slide engine_speed
+wait 2
+game log
+slide sys_overview
+wait 2
+game log
+slide engine_speed
+wait 2
+game log
+slide sys_overview
+wait 2
+game log
+slide engine_speed
+wait 2
+game log
+slide sys_overview
+wait 2
+game log
+quit

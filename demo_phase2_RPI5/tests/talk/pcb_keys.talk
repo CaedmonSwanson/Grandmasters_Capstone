@@ -1,0 +1,54 @@
+# The PCB window from the keyboard and the wheel (lane pcb-window; pcb.md 2.2 "Keys while open"): Down
+# twice steps the copper to L2, Up back to L1, End to the last layer, Home to ALL; Right goes to the
+# next tab, Shift+Right to the next board (the tab stays), Left back; on the BOM, PageDown moves ten
+# lines and Enter marks the line's parts on the copper. Space still moves the talk on behind the window.
+# Then the wheel zooms the copper in about the pointer until the sharp picture is drawn at full detail
+# (pictured: the board's own silk and pads up close).
+#! seconds 60
+slide ctrl_board
+wait 1
+key B
+frames 3
+expect pcb.board=chessboard
+key DOWN
+key DOWN
+frames 2
+expect pcb.layer=2
+key UP
+frames 2
+expect pcb.layer=1
+key END
+frames 2
+expect pcb.layer=4
+key HOME
+frames 2
+expect pcb.layer=0
+key RIGHT
+frames 2
+expect pcb.tab=schematics
+key SHIFT+RIGHT
+frames 2
+expect pcb.board=sensor
+expect pcb.tab=schematics
+key RIGHT
+frames 2
+expect pcb.tab=bom
+key PAGEDOWN
+frames 2
+expect pcb.line=11
+key ENTER
+frames 2
+expect pcb.marked=1
+expect pcb.tab=board
+key SPACE
+frames 3
+expect slide=power_board
+expect tool.pcb=1
+pcb view reset
+wheel 4 480 640
+frames 2
+wheel 4 480 640
+wait 0.5
+shot pcb_zoom_full.png
+log
+quit

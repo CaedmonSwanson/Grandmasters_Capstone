@@ -1,0 +1,24 @@
+# The python-chess side of the engine benchmark (tools/engine_python.py; engine.md 2.3). Read by the engine slides.
+format = engine-python 1
+host.key = mac
+host.machine = Apple M5 Pro (Mac17,9)
+host.os = Darwin
+host.pinned_cpu = none
+when.local = 2026-12-06T13:51:46-0600
+when.unix = 1796586706
+python.version = 3.9.6
+python.implementation = CPython
+chess.version = 1.11.2
+plan.positions = 1000000
+walk.positions = 1000000
+walk.seconds = 39.497
+walk.complete = yes
+walk.counts_agree = yes
+walk.positions_per_second = 25319
+perft.start.ok = yes
+perft.kiwipete.ok = yes
+perft.position3.ok = yes
+perft.position4.ok = yes
+perft.position5.ok = yes
+perft.position6.ok = yes
+perft.all_ok = yes

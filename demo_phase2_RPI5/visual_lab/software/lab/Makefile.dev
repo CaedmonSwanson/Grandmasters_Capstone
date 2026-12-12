@@ -1,0 +1,90 @@
+# Local development targets; deliberately excluded from the shared repository.
+.PHONY: demo_test
+demo_test: build/demo_test
+	./build/demo_test
+
+build/demo_test: bot_fight/tests/demo_test.c build/demo/session.o build/bot_fight/session.o build/bot_fight/catalog.o build/bot_fight/rules.o build/bot_fight/uci.o build/bot_fight/reports.o build/chess.o build/search_ui.o build/bot_worker.o build/bot_registry.o $(BOT_EXTRA_OBJECTS)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
+
+# Hash validation is independent of search.c, so it works during bot development.
+.PHONY: chess_hash_test
+chess_hash_test: build/zobrist_test
+	./build/zobrist_test
+
+build/zobrist_test: bot_fight/tests/zobrist_test.c chess.c chess.h | build
+	$(CC) -std=c11 -O1 -g -fsanitize=address,undefined $< -o $@
+
+# Real subprocess/undo/draw/cancellation checks, without opening raylib.
+FIGHT_BACKEND = build/bot_fight/catalog.o build/bot_fight/rules.o \
+                build/bot_fight/uci.o build/bot_fight/session.o build/bot_fight/reports.o \
+                build/bot_fight/archive.o
+
+.PHONY: chess_id_test
+chess_id_test: build/chess_id_test
+	./build/chess_id_test
+
+build/chess_id_test: bot_fight/tests/id_test.c $(FIGHT_BACKEND) \
+                     build/chess.o build/search_ui.o build/bot_worker.o \
+                     build/bot_registry.o $(BOT_EXTRA_OBJECTS)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
+
+.PHONY: bot_bench
+bot_bench: opponents build/concurrency_bench
+	./build/concurrency_bench
+
+build/concurrency_bench: bot_fight/tests/concurrency_bench.c \
+    build/bot_fight/catalog.o build/bot_fight/rules.o build/bot_fight/uci.o \
+    build/chess.o build/search_ui.o build/bot_worker.o build/bot_registry.o $(BOT_EXTRA_OBJECTS)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
+.PHONY: bot_fight_test
+bot_fight_test: opponents build/bot_fight_test build/play_test
+	./build/bot_fight_test
+	./build/play_test
+
+build/play_test: bot_fight/tests/play_test.c main.c \
+    build/ui.o build/pieces.o build/bot_fight/rules.o build/chess.o \
+    build/search_ui.o build/bot_worker.o build/bot_registry.o $(BOT_EXTRA_OBJECTS) $(RAYLIB)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(filter-out main.c,$^) $(LDLIBS) -o $@
+
+build/bot_fight_test: bot_fight/tests/session_test.c $(FIGHT_BACKEND) \
+                     build/chess.o build/search_ui.o build/bot_worker.o \
+                     build/bot_registry.o $(BOT_EXTRA_OBJECTS)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $^ -lm -o $@
+
+# Headless timing: one normal engine object plus one instrumented object.
+# Compiler hooks live in performance_test.c; chess.c stays unchanged.
+PERF_CFLAGS ?= -std=c11 -O2 -g -Wall -Wextra
+PERF_API = chess_init generate_legal_moves generate_piece_moves add_path_moves \
+           under_check make_bot_move make_move under_check_vectors
+PERF_RENAMES = $(foreach fn,$(PERF_API),-D$(fn)=baseline_$(fn))
+PERF_OBJECTS = build/performance_test.o build/chess_perf_normal.o \
+               build/chess_perf_profile.o
+
+.PHONY: chess_perf
+chess_perf: build/chess_perf
+	./build/chess_perf
+
+build/chess_perf: $(PERF_OBJECTS)
+	$(CC) $(PERF_CFLAGS) $(PERF_OBJECTS) -lm -o $@
+
+build/performance_test.o: performance_test.c chess.h Makefile | build
+	$(CC) $(PERF_CFLAGS) '-DPERF_BUILD_OPTIONS="$(PERF_CFLAGS)"' -c $< -o $@
+
+build/chess_perf_normal.o: chess.c chess.h Makefile | build
+	$(CC) $(PERF_CFLAGS) $(PERF_RENAMES) -c $< -o $@
+
+build/chess_perf_profile.o: chess.c chess.h Makefile | build
+	$(CC) $(PERF_CFLAGS) -fno-inline -fno-optimize-sibling-calls \
+	    -finstrument-functions -c $< -o $@
+
+# Rule fixtures are ready; the engine adapter is intentionally not wired.
+# Once wired, supply your engine object(s), e.g. RULES_ENGINE_OBJECTS=build/chess.o.
+RULES_ENGINE_OBJECTS ?=
+.PHONY: chess_rules
+chess_rules: build/chess_rules
+	./build/chess_rules
+
+build/chess_rules: rules_test.c rules_cases.c rules_adapter.c rules_test.h \
+                  Makefile $(RULES_ENGINE_OBJECTS) | build
+	$(CC) $(CFLAGS) rules_test.c rules_cases.c rules_adapter.c \
+	    $(RULES_ENGINE_OBJECTS) -o $@

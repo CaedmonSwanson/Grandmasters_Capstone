@@ -1,0 +1,61 @@
+# Lane steps-engine (the user's feedback of 2026-12-07): engine_vectors in five steps, walked with Space.
+# Each step plays, holds on its end (play=held) and waits; Space plays the next. Pictured held at the end
+# of every step: 1 the bytes and the mask (6 s), 2 the piece loop ending on the knight on d4 (10 s), 3 the
+# knight on d4 (5 s), 4 the knight on c3 (5 s), 5 every move (8 s); and in the middle of steps 2, 3 and
+# 4 (a seek, paused). Left goes back a step; Space on the last step goes to the next slide.
+#! seconds 150
+slide engine_vectors
+expect slide=engine_vectors
+expect steps=5
+until held
+expect step=1
+shot vectors_step1.png
+key SPACE
+frames 2
+expect step=2
+expect play=run
+until held
+shot vectors_step2.png
+key SPACE
+frames 2
+expect step=3
+until held
+shot vectors_step3.png
+key SPACE
+frames 2
+expect step=4
+until held
+shot vectors_step4.png
+key SPACE
+frames 2
+expect step=5
+until held
+shot vectors_step5.png
+key LEFT
+frames 2
+expect step=4
+expect slide=engine_vectors
+pause
+seek 10
+frames 3
+expect step=2
+shot vectors_t10.png
+seek 19.2
+frames 3
+expect step=3
+shot vectors_t19.2.png
+seek 24.4
+frames 3
+expect step=4
+shot vectors_t24.4.png
+seek 28.5
+frames 3
+expect step=5
+shot vectors_t28.5.png
+resume
+until held
+key SPACE
+frames 3
+expect slide!=engine_vectors
+log
+quit

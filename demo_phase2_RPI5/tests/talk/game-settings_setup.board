@@ -1,0 +1,37 @@
+# The boards for game-settings_setup.talk (lane game-settings; CONTRACT.md 10.8): control_board_fw's
+# pty_board with its simulated chessboard, every piece on its real tag (R17), and its dial ("turn N").
+# The visitor sets the game up with the input board alone: one detent clockwise for the second bot,
+# LEFT (S400) and one detent for Black, LEFT and two detents back for a 10-minute clock, LEFT and two
+# back for 3 s a move; then GO starts the game. The bot plays White's first move, it is made for it,
+# and the visitor answers e7-e5 with GO.
+send start
+expect "visitor's game is ready" 60
+expect "Play: game setup, .*title \"PRESS GO\"" 30
+wait 2
+send turn 1
+expect "Play: set-up: bot pc_tb_MVV_LVA_TT_ID_PV_SEE" 10
+wait 4
+send press back
+expect "Play: set-up: colour white" 10
+send turn 1
+expect "Play: set-up: colour black" 10
+wait 4
+send press back
+expect "Play: set-up: clock 30 min" 10
+send turn -2
+expect "Play: set-up: clock 10 min" 10
+wait 4
+send press back
+expect "Play: set-up: bot time 10 s" 10
+send turn -2
+expect "Play: set-up: bot time 3 s" 10
+wait 4
+send press go
+expect "Play: GO starts a game" 10
+expect "Play: the bot plays (\S+)" 30
+send move \1
+expect "Play: game your_turn, moves 1" 20
+send move e7e5
+expect "Play: game your_turn, moves 1, .*GO move" 20
+send press go
+expect "Play: you play e7e5" 10

@@ -1,0 +1,62 @@
+# Live search sample, iteration 8: capacity 500000 (limit 491808 before the PV reserve), 438946 records (424054 main, 14892 quiescence); 1 compactions in 0.8 ms dropped 976 recorded expansions.
+# Per ply. kind: main or q (quiescence). engine_nodes: the engine entered this many nodes at this ply;
+# expansions: nodes it generated moves for (q: with at least one capture/evasion to try);
+# recorded_exp: expansions whose children are in the file; rate: their conditional sampling rate;
+# records: nodes of this ply in the file; q_leaves: main leaves that ran quiescence.
+ply	kind	engine_nodes	expansions	recorded_exp	rate	records	q_leaves
+0	main	0	1	1	1	1	0
+1	main	26	26	26	1	26	0
+2	main	64	64	64	1	1010	0
+3	main	737	729	729	1	1768	0
+4	main	2100	1941	1941	1	29414	0
+5	main	15311	14453	3428	0.237305	55771	0
+6	main	43273	39145	2203	0.237305	138151	0
+7	main	272424	250148	3284	0.237305	64914	0
+8	main	776015	0	0	1	132999	0
+8	q	0	258284	3437	1	0	775866
+9	q	487219	40055	589	1	10522	0
+10	q	40612	29586	390	1	1059	0
+11	q	39561	23724	310	1	1343	0
+12	q	28557	19733	238	1	643	0
+13	q	29187	10099	104	1	707	0
+14	q	14161	9119	73	1	227	0
+15	q	13083	4159	27	1	204	0
+16	q	6085	3449	18	1	76	0
+17	q	4801	1659	10	1	53	0
+18	q	2600	1515	6	1	36	0
+19	q	2183	613	1	1	18	0
+20	q	832	502	1	1	3	0
+21	q	751	158	0	1	1	0
+22	q	254	124	0	1	0	0
+23	q	210	74	0	1	0	0
+24	q	110	21	0	1	0	0
+25	q	30	5	0	1	0	0
+26	q	9	0	0	1	0	0
+# Per root move (engine order): records in the file below it (itself included) and engine nodes entered below it.
+root	san	records	engine_nodes
+0	c5	128150	650257
+1	Bxh6	16493	64777
+2	h3	12314	58472
+3	Ra1	20716	85067
+4	Qc2	10443	40774
+5	Bd2	19542	89483
+6	g3	12249	45692
+7	Nd2	15104	44396
+8	Bf4	26256	98806
+9	Rb1	10408	44129
+10	Ne5	20069	62985
+11	Rf1	6106	10598
+12	Rc2	12276	47235
+13	Rc3	13164	54292
+14	Qd2	10499	43641
+15	Qd3	8930	12012
+16	Qe2	5363	9154
+17	Re2	6725	9666
+18	Kf1	2988	6330
+19	Kh1	2654	6563
+20	g4	4449	13880
+21	h4	8233	24427
+22	b4	8843	28865
+23	Bg5	25890	132354
+24	Ng5	14444	48549
+25	Nh4	16637	47791

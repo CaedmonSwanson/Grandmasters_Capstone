@@ -1,0 +1,38 @@
+# The video slide's forced swap left early, in a pair (lane video-swap): the second display (the Pi 3B+
+# project's own build on a loopback port) is told each change over the link and shows its own board
+# swapped or as fitted with this one. Left 2.5 s in, while swapped, the next slide is shown as fitted at
+# once, on both; entered again the sequence starts again, and left 7 s in (as fitted) it ends there.
+# The second display's log says each change ("from the Pi 5"); its pictures show the stand-in.
+#! pair
+#! env LAB_SECOND_SHOT_TIMES=0.3,1.5
+#! seconds 90
+wait 3
+slide vga_adapter
+wait 1
+next
+frames 2
+expect slide=video
+expect vga.swapped=1
+until ready
+wait 2.5
+shot leave_video_t02.png
+expect vga.swapped=1
+next
+frames 2
+expect slide=engine_vectors
+expect vga.swapped=0
+wait 1
+shot leave_next.png
+prev
+frames 2
+expect slide=video
+expect vga.swapped=1
+until ready
+wait 7
+expect vga.swapped=0
+prev
+frames 2
+expect slide=vga_adapter
+expect vga.swapped=0
+log
+quit

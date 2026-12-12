@@ -1,0 +1,55 @@
+# Live search sample, iteration 4: capacity 500000 (limit 491808 before the PV reserve), 40856 records (30646 main, 10210 quiescence); 0 compactions in 0.0 ms dropped 0 recorded expansions.
+# Per ply. kind: main or q (quiescence). engine_nodes: the engine entered this many nodes at this ply;
+# expansions: nodes it generated moves for (q: with at least one capture/evasion to try);
+# recorded_exp: expansions whose children are in the file; rate: their conditional sampling rate;
+# records: nodes of this ply in the file; q_leaves: main leaves that ran quiescence.
+ply	kind	engine_nodes	expansions	recorded_exp	rate	records	q_leaves
+0	main	0	1	1	1	1	0
+1	main	26	26	26	1	26	0
+2	main	63	63	63	1	1010	0
+3	main	707	699	699	1	1739	0
+4	main	2474	0	0	1	27870	0
+4	q	0	1128	1128	1	0	2474
+5	q	2062	737	737	1	3502	0
+6	q	784	669	669	1	1507	0
+7	q	862	624	624	1	1984	0
+8	q	453	262	262	1	896	0
+9	q	275	138	138	1	779	0
+10	q	160	103	103	1	294	0
+11	q	160	77	77	1	340	0
+12	q	114	83	83	1	259	0
+13	q	120	45	45	1	267	0
+14	q	46	40	40	1	112	0
+15	q	67	15	15	1	78	0
+16	q	33	29	29	1	85	0
+17	q	76	3	3	1	93	0
+18	q	3	1	1	1	13	0
+19	q	1	0	0	1	1	0
+# Per root move (engine order): records in the file below it (itself included) and engine nodes entered below it.
+root	san	records	engine_nodes
+0	c5	5150	2254
+1	Bxh6	1372	266
+2	Bf4	2146	510
+3	Rb1	1677	407
+4	Ra1	1878	341
+5	Rc2	1616	318
+6	Rc3	1758	410
+7	Qd2	1614	320
+8	Qd3	1102	93
+9	Qc2	1622	291
+10	Qe2	1249	109
+11	Rf1	1195	159
+12	Re2	1206	102
+13	Kf1	1256	222
+14	Kh1	1298	210
+15	g3	1128	163
+16	g4	1351	222
+17	h3	1234	207
+18	h4	1241	209
+19	b4	1302	233
+20	Bd2	1756	409
+21	Bg5	1235	215
+22	Nd2	1204	120
+23	Ne5	1980	487
+24	Ng5	1040	91
+25	Nh4	1245	118

@@ -1,0 +1,38 @@
+# The bot's search tree on the second CRT (lane game-view): the Pi 3B+ project's own second display on a
+# loopback port, the chessboard stand-in played by game-view_tree.board. The visitor plays e2-e4 and,
+# after the bot's reply, g1-f3; each time the bot thinks 10 s. A slide change just after each GO makes
+# the second display take eight pictures of the player's view through the bot's thinking
+# (shots/second_NNN_<slide>_player_t*.png: the tree growing, depth by depth and within a depth), and
+# one after each bot move shows the player's turn (the eval bar and the last search's numbers).
+# The log has "Play: you play e2e4", "Play: the bot plays", "Play: you play g1f3".
+#! pair
+#! board game-view_tree.board
+#! env LAB_SECOND_SHOT_TIMES=0.4,1.4,2.4,3.4,4.4,5.4,6.4,7.4
+#! seconds 110
+game think 10
+wait 4
+game log
+wait 2.5
+# e2-e4 stands on the board; GO is pressed when this line is logged, and the bot starts to think
+game log
+wait 0.6
+slide engine_speed
+wait 11.5
+# the bot's move is made on the board; the player's turn
+game log
+wait 3
+slide rfid_smith
+wait 3
+game log
+wait 1.5
+game log
+wait 0.6
+slide engine_vectors
+wait 11.5
+game log
+wait 3
+slide engine_speed
+wait 3
+game log
+log
+quit

@@ -1,0 +1,16 @@
+# code_view sample manifest (tests): S title, E empty message, F files
+S	tree	Search tree: the chess engine thinking
+S	sys.sensor	System: the sensor control board
+E	tree	The tree phase draws the engine search on the Pi 5: no firmware runs for it.
+E	rfid	No embedded files for the RFID scene yet.
+F	tree,scan	crt	ours	demo_phase2_RPI5/visual_lab/tree3d/main.c	visual_lab/tree3d/main.c	The primary display program. It runs the presentation loop and its header buttons. It sends each frame to the CRT.
+F	tree	crt	ours	demo_phase2_RPI5/visual_lab/tree3d/tree_geometry.inc	visual_lab/tree3d/tree_geometry.inc	Lays out the search tree. It builds the edges the camera flies along. It decides what is drawn at each level of detail.
+F	tree	crt	ours	demo_phase2_RPI5/visual_lab/tree3d/code_view.c	visual_lab/tree3d/code_view.c	The CODE window. It reads the software manifest. It draws a VS Code-like viewer.
+F	*	crt	lib	demo_phase2_RPI5/raylib/src/rcore.c	-	The raylib core. It opens the window and reads input. We did not change it.
+F	tree	emb	hand	chess_engine/search.c	search.c	The hand-written alpha-beta search. It orders moves and prunes the tree. Its trace is what the tree phase draws.
+F	tree	emb	hand	chess_engine/chess.c	chess.c	The board representation and move generator. It makes and unmakes moves. It is the engine everything else calls.
+F	sys.sensor	emb	ours	control_board_fw/source/ctl_logic.c	visual_lab/tree3d/system_timeline.h	Stand-in for the sensor firmware logic. It reads the board inputs. It reports them over UART.
+F	sys.sensor	emb	lib	control_board_fw/bsp/cy_gpio.c	-	The vendor GPIO driver. It configures pins. We did not change it.
+F	sys.sensor,sys.pi	crt	ours	demo_phase2_RPI5/tools/flash.sh	../tools/none.sh	A shell script. It flashes things. It is a sample.
+this line is malformed
+F	tree	bad	ours	x/y.c	-	bad tab value.

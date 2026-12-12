@@ -1,0 +1,71 @@
+# The talk loop's frame (lane loop-c; spine.md 2.5 step 3, 2.6.5, 2.6.6, 2.9.5). The title, a TALK_CLEAN
+# slide: its header and footer fade 3 s after the last input and are gone by 4 s; a key brings them back;
+# they fade again with the pointer resting on NEXT, and a click there then only wakes them (no next slide).
+# A slide change dissolves the last frame into the new one over 0.25 s: the shot lands near the middle,
+# with both pictures at about half (the log says how much of the old frame each shot holds; LANES.md asks
+# for "wait 0.12", which lands a frame or two later on this Mac). sys_overview opens on the SYSTEM scene's
+# own board, where the scan would have left it, and pulls back with no frozen scan picture over it (no
+# MOVE FOUND, no scan strip, no second board): at 0 s and at 1 s under the floating buttons. A colour
+# test started from the COLOR window by clicks shows only the test on the CRT (covered=1: the slide's clock
+# stands still, the talk timer runs; the log names the clock at its start and its end); Esc ends it and
+# leaves the COLOR window open; Esc again closes it. vga_adapter's chained cut (SYSTEM 68 into 103)
+# dissolves too. The pointer is parked off every button between the parts, so no hover card shows in a
+# picture. Pictures go to $LAB_TALK_CAPTURE.
+#! seconds 120
+slide title
+wait 4
+shot title_clean.png
+key T
+wait 0.3
+shot title_awake.png
+move @next
+wait 4.7
+click @next
+frames 3
+expect slide=title
+move -1000 -1000
+slide ctrl_scan
+until held
+next
+wait 0.10
+shot dissolve_mid.png
+expect slide=ctrl_board
+wait 0.5
+slide sys_overview
+pause
+wait 0.5
+seek 0
+frames 3
+shot sys_overview_t000.png
+seek 1
+frames 3
+shot sys_overview_t001.png
+slide ctrl_board
+wait 1
+click @color
+frames 3
+expect tool.color=1
+click 1141 36
+frames 3
+click 1200 376
+frames 2
+expect covered=1
+wait 2
+shot colour_test.png
+key ESC
+frames 3
+expect covered=0
+expect tool.color=1
+key ESC
+frames 3
+expect tool.color=0
+move -1000 -1000
+slide vga_adapter
+pause
+wait 0.5
+seek 7.85
+resume
+wait 0.22
+shot vga_cut_mid.png
+log
+quit

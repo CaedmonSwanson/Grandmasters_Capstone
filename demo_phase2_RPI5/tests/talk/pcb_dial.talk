@@ -1,0 +1,22 @@
+# The input board's dial through the PCB window (pcb.md T7; lane pcb-window), with tools/board_sim.py
+# as the board (the runner starts it and begins its steps once the program has asked for the board):
+# two detents clockwise step the chessboard control board's copper from ALL to L2 (pictured, the
+# knob lit, DIAL mint: the board is live); the dial's push goes to the next board, the input board,
+# with ALL; one detent back from ALL wraps to L2, the last of its two layers.
+#! sim wait 1; turn 2 4; wait 3; click DIAL; wait 3; turn -1; wait 3
+#! seconds 60
+slide engine_speed
+tool pcb open
+pcb board chessboard
+expect pcb.layer=0
+wait 3.5
+expect pcb.layer=2
+shot pcb_dial_l2.png
+wait 3
+expect pcb.board=sensor
+expect pcb.layer=0
+wait 3
+expect pcb.layer=2
+shot pcb_dial_wrap.png
+log
+quit

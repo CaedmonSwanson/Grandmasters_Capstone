@@ -1,0 +1,24 @@
+# vga_adapter's loop through the scope's passes (lane video-swap): after the adapter seats (SYSTEM 60 to
+# 67.98), the loop over SYSTEM 103-110 shows one pass a play: all three colours, then red, then green,
+# then blue, then all again (vga_signal_cycle_time), each with its whole raster walk, on this CRT (the
+# picture in the pass's colour, the adapter's LEDs) and on the second display's scope, taken over. The
+# log names each pass as the scope samples it ("the scope's raster sampled at SYSTEM ... (red pass)").
+#! pair
+#! env LAB_SECOND_SHOT_TIMES=9.2,14.8,20.4,26,31.6
+#! seconds 90
+wait 3
+slide vga_adapter
+frames 2
+takeover on
+wait 9.2
+shot vga_loop_all.png
+wait 5.6
+shot vga_loop_red.png
+wait 5.6
+shot vga_loop_green.png
+wait 5.6
+shot vga_loop_blue.png
+wait 5.6
+shot vga_loop_all_again.png
+log
+quit

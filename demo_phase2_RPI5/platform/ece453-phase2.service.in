@@ -1,0 +1,46 @@
+# ECE453 phase 2: the presentation on this Pi's CRT, direct to display (no desktop).
+# Installed as /etc/systemd/system/ece453-phase2.service by "make install-service"
+# (make start, make show-mode); @ROOT@ is the project folder, @USER@ the owner.
+#   make show-mode      boot into the show from now on (no desktop), and start it
+#   make desktop-mode   the way back: boot to the desktop again, and show it now
+[Unit]
+Description=ECE453 phase 2 presentation on the CRT (direct to display)
+# The program must own the display controller: the X desktop and the show
+# cannot run together. Starting one stops the other.
+Conflicts=lightdm.service
+# At boot the splash screen (plymouth: "splash" on the kernel command line) owns the
+# display until plymouth-quit; a program started before that never gets the display.
+# getty@tty1 waits for it the same way.
+After=lightdm.service systemd-user-sessions.service plymouth-quit.service plymouth-quit-wait.service
+# An unattended show must never give up: a failure that outlasts the default
+# start limit would otherwise leave the CRT dark until the next boot.
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=@USER@
+WorkingDirectory=@ROOT@
+# The launcher restarts a crashed program itself (display.ini restart = yes);
+# systemd restarts the launcher whenever it ends, including after Escape on the
+# CRT's keyboard (the show is unattended: the CRT must not stay dark). Stop it
+# with make stop or systemctl stop.
+# The show runs with the CPU governor at "performance" on every core (with
+# "ondemand" the Pi 3B+'s render thread measured 30-45 % slower); "+" runs these two
+# as root. ondemand comes back when the show stops. config.txt is not touched.
+# "-": a governor that cannot be set (no cpufreq, governor missing from a kernel)
+# must not keep the show from starting (the launcher then tries once more with
+# sudo -n and logs whether it could).
+ExecStartPre=-+/bin/sh -c 'for g in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do echo performance > "$$g"; done'
+ExecStopPost=-+/bin/sh -c 'for g in /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do echo ondemand > "$$g"; done'
+ExecStart=/usr/bin/python3 @ROOT@/platform/phase2_launcher.py --backend drm
+StandardInput=null
+StandardOutput=journal
+StandardError=journal
+Restart=always
+RestartSec=3
+# The launcher ends with 143 when stopped (it catches SIGTERM to restore the governor).
+SuccessExitStatus=143
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target

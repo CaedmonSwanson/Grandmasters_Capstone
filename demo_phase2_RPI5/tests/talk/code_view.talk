@@ -1,0 +1,118 @@
+# The SOURCE CODE window opened from slides (lanes code-view-a/b; design code.md 2.9, tests T4 and T6):
+# each slide's link opens its own file at its own line, marked in gold, whatever the window showed
+# before. A page slide (bot_tt: search.c line 963), a hardware slide (ctrl_board: the team's
+# game_state.c line 132), a link given as text that survives edits (rfid_smith: the line holding
+# "RfmPoint rfm_solve("), the input board's firmware (input_live: ctl_logic.c line 113). The window's
+# own keys: = and - change the text size, / types in FIND (Space then goes into the box, not to the
+# talk), Esc leaves the box, Left gives the explorer the keyboard, Esc closes the window; the slide
+# never moves. Then NEXT with the window open: the window stays, THIS SLIDE names the new
+# slide's line, and a click on it opens that line. The crumb: CHESS BOT, then ALL SOFTWARE (the home
+# page, scrolled down past its end by the wheel). The covered clock (ruling 52): Space with the window
+# open moves to the next slide, whose clock waits behind the window until Esc closes it. Pictures go to
+# $LAB_TALK_CAPTURE.
+#! seconds 60
+slide bot_tt
+key C
+frames 3
+expect tool.code=1
+expect code.file=bot/engine/search.c
+expect code.mark=963
+shot code_bot_tt.png
+key C
+frames 2
+expect tool.code=0
+slide ctrl_board
+key C
+frames 3
+expect code.file=chessboard/app/game_state.c
+expect code.mark=132
+shot code_ctrl_board.png
+key C
+frames 2
+slide rfid_smith
+key C
+frames 3
+expect code.file=rfid/analysis/rf_match.c
+expect code.focus=pane
+key EQUAL
+frames 2
+expect code.zoom=1
+key MINUS
+frames 2
+expect code.zoom=0
+key SLASH
+frames 2
+expect code.typing=2
+key F
+key I
+key E
+key L
+key D
+key SPACE
+frames 2
+expect slide=rfid_smith
+key ESC
+frames 2
+expect code.typing=0
+expect tool.code=1
+key LEFT
+frames 2
+expect code.focus=list
+expect slide=rfid_smith
+key ESC
+frames 2
+expect tool.code=0
+slide input_live
+key C
+frames 3
+expect code.file=input/source/ctl_logic.c
+expect code.mark=113
+key ESC
+frames 2
+expect tool.code=0
+slide bot_tt
+key C
+frames 3
+expect code.mark=963
+next
+frames 3
+expect slide=bot_deepening
+expect tool.code=1
+expect code.mark=963
+shot code_link.png
+click 800 128
+frames 3
+expect code.mark=1582
+key ESC
+frames 2
+expect tool.code=0
+slide bot_tt
+key C
+frames 3
+expect code.sel=bot/engine/search.c
+click 800 220
+frames 3
+expect code.sel=bot
+click 640 220
+frames 3
+expect code.sel=.
+wheel -30 1000 800
+frames 3
+expect code.sel=.
+key ESC
+frames 2
+expect tool.code=0
+slide bot_alphabeta
+key C
+frames 3
+key SPACE
+frames 30
+expect slide=bot_ordering
+expect covered=1
+expect tool.code=1
+key ESC
+frames 2
+expect tool.code=0
+expect play=run
+log
+quit

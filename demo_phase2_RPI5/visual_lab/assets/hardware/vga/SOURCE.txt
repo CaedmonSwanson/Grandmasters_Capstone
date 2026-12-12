@@ -1,0 +1,26 @@
+The female VGA socket is actual native CAD, not a screenshot or an invented shell.
+
+Part: Würth Elektronik WR-DSUB 618015330923, native DAC component C62.
+Source: ../altium_files/caedmon-binary-dac/binary_dac.PcbDoc, Models/3.
+Embedded STEP name: 618015330923.stp (native header dates it 2019-02).
+Native body/model metadata:
+  MODEL.2D.X=13243.4668mil, MODEL.2D.Y=4781.5135mil
+  MODEL.3D.ROTZ=90deg, MODEL.3D.DZ=248.0315mil (6.3mm)
+  Component pad origin X=13252.3213mil,Y=4781.4165mil.
+Coordinates are millimetres; OBJ/edges preserve the original STEP coordinates.
+The renderer applies the native placement, then the DAC's rotation onto the Pi.
+
+Manufacturer reference (dimensions/part cross-check):
+https://www.we-online.com/components/products/datasheet/618015330923.pdf
+Official CAD catalog:
+https://www.we-online.com/en/components/products/INPUT_OUTPUT_WR_DSUB_CONNECTORS_PCB
+The official downloadable STEP was challenge-protected in this session; the
+asset here was instead extracted from the user-supplied native Altium file.
+
+Regenerate with export_native_socket.py from chess_engine. Tool-only Python
+packages: olefile, cadquery-ocp. No runtime CAD library is required.
+The OBJ is a surface tessellation; .edges samples native topological curves.
+
+The male cable hood is a procedural molded HD15 reference with the correct
+24.99mm screw spacing, perpendicular mating, taper, thumbscrews, strain relief
+and ferrites. It is not claimed to be an exact purchased cable's CAD model.

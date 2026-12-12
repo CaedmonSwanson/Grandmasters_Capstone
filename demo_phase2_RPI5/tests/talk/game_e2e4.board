@@ -1,0 +1,46 @@
+# The chessboard for game_e2e4.talk (lane game-run; CONTRACT.md 10.8): control_board_fw's pty_board
+# with its simulated chessboard, every piece on its real tag (R17). It follows the talk's "game log"
+# lines: the start position, GO, e2-e4 and GO, the bot's move made for it; GO pressed while the live
+# input board slide borrows the board (ignored); a move played in AUTO; then a new set-up with the
+# king and queen swapped (GO starts nothing) and a tag that is not in the piece table (refused).
+send start
+expect "visitor's game is ready" 60
+# set-up: GO starts the game once the talk has logged it (and the second CRT has its picture)
+expect "Play: game setup, .*title \"PRESS GO\"" 30
+send press go
+expect "Play: GO starts a game" 10
+wait 0.5
+send move e2e4
+# the move waits for GO until the talk has seen it
+expect "Play: game your_turn, .*GO move" 20
+send press go
+expect "Play: you play e2e4" 10
+expect "Play: the bot plays \S+" 30
+expect "Play: game bot_move, moves 2, last (\S+)," 20
+send move \1
+# the live input board slide: GO belongs to the slide, the game ignores it
+expect "Play: game your_turn, .*held 2" 30
+send move g1f3
+wait 0.5
+send press go
+expect "Play: game your_turn, .*held 0, .*GO move" 30
+# in AUTO the slide borrows nothing: GO plays the move that waited
+expect "Play: game your_turn, .*held 0, .*title \"PRESS GO\"" 30
+send press go
+expect "Play: you play g1f3" 10
+expect "Play: the bot plays (\S+)" 30
+send move \1
+# R17: a new set-up with the king and queen swapped, then a tag that is not in the table
+expect "Play: game setup" 40
+send start
+wait 1.5
+send swap e1 d1
+wait 2
+send press go
+expect "Play: game setup, .*title \"SET UP THE PIECES\", words \"Not the start position: d1 holds the king" 20
+send swap e1 d1
+wait 1
+send foreign e4
+wait 1.5
+send press go
+expect "Play: game setup, .*title \"SET UP THE PIECES\", words \"e4: a tag that is not in the piece table" 20

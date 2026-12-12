@@ -1,0 +1,77 @@
+# The presenter's hand on the 3D slides (lane loop-b2; spine.md 2.9.6). On ctrl_board a drag turns the
+# camera and holds the slide (play=paused); P resumes it and the camera glides home over 3 s; the wheel
+# zooms and Shift+drag pans, each holding again; the next slide starts clean (play=run), and coming back
+# starts ctrl_board clean too. On ctrl_scan and rfid_board a click on a copper layer button shows that
+# layer and holds the slide. On tree_real the wheel zooms toward the pointer and a click selects the node
+# under it (the inspector; Esc clears it). A click on a board never moves the talk (board_click_jumps = 0).
+# Pictures for review go to $LAB_TALK_CAPTURE.
+slide ctrl_board
+expect slide=ctrl_board
+wait 2
+expect play=run
+drag 700 620 1060 660 0.6
+frames 2
+expect play=paused
+shot hand_ctrl_board_turned.png
+wait 1
+expect play=paused
+key P
+frames 2
+expect play=run
+wait 3.4
+shot hand_ctrl_board_home.png
+wheel 4 800 600
+frames 2
+expect play=paused
+shot hand_ctrl_board_zoomed.png
+SHIFT+drag 800 600 900 680 0.4
+frames 2
+expect play=paused
+shot hand_ctrl_board_panned.png
+next
+frames 2
+expect slide=power_board
+expect play=run
+prev
+frames 3
+expect slide=ctrl_board
+expect play=run
+seek 0
+frames 3
+shot hand_ctrl_board_back_t000.png
+# a stray click on a board: nothing moves (ruling 17)
+slide sys_overview
+seek 6
+frames 3
+click 705 790
+frames 3
+expect slide=sys_overview
+# copper layers: SCAN's row (drawn by the talk), RFID's own row
+slide ctrl_scan
+wait 1
+click 1305 121
+frames 3
+expect play=paused
+shot hand_ctrl_scan_l2.png
+slide rfid_board
+seek 9
+frames 2
+click 405 170
+frames 3
+expect play=paused
+shot hand_rfid_board_l3.png
+# the tree: a click selects the node under the pointer (the log names it); the wheel zooms toward the
+# pointer; Esc lets the selection go
+slide tree_real
+until held
+click 800 640
+frames 3
+expect play=held
+shot hand_tree_real_selected.png
+wheel 3 800 640
+frames 3
+shot hand_tree_real_zoomed.png
+key ESC
+frames 2
+log
+quit

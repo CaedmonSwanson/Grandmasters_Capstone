@@ -1,0 +1,131 @@
+RFID study — protocol and display guide
+
+One 80-second RFID scene follows the 15-second search scene, forming a
+95-second playlist. It retains the selected Balanced timing, spatial-gradient
+renderer, reduced physical model, and receiver diagnostics.
+PHYSICS_NOTES.txt is the detailed reference for equations, assumed parameters,
+causal approximations, RMS summaries, and numerical validation limits.
+
+HARDWARE AND PROTOCOL EVIDENCE
+The imported schematic identifies ST25R100-CMET. The supplied package code
+BJ215COIN25MM-50 matches an OKAVAD listing advertising NTAG215 coin tags. This
+is package identification, not GET_VERSION or a silicon-authenticity check.
+  https://www.st.com/resource/en/datasheet/st25r100.pdf
+  https://www.amazon.com/dp/B0CLNPV8NZ
+
+The example is an already-selected NFC-A Type 2 READ of pages 04-07.
+Request: 30 04 26 EE. Reply: 16 illustrative memory bytes and two CRC bytes.
+This is not UID anticollision, an entire-memory read, or captured project data.
+  https://www.nxp.com/docs/en/data-sheet/NTAG213_215_216.pdf
+
+The carrier is 13.56 MHz, the subcarrier fc/16 = 847.5 kHz, and one bit lasts
+128/fc = 9.439528 us. Reader coding is Modified Miller; the tag uses Manchester
+load modulation while the powering carrier remains on. Subcarrier in the
+first half means 1; in the second half, 0. Bytes are LSB first with odd parity.
+The reply has 128 data + 16 CRC + 18 parity = 162 coded bits. Including framing,
+it occupies 164 cells (1548.08 us); the request occupies 39 cells (368.14 us).
+CRC_A uses initial 0x6363, reflected polynomial 0x8408, and no final XOR.
+The example reply CRC is 0x3E91, low byte first.
+  https://ptabdata.blob.core.windows.net/files/2020/IPR2020-01073/v13_ST_1014%20ISO%2014443-2.pdf
+  https://www.st.com/resource/en/technical_note/tn1216-st25-nfc-guide-stmicroelectronics.pdf
+
+The READ frame delay uses the specified last-pause timing reference and n=9;
+it is not simply appended to the end of the entire reader frame. The 5 ms
+energization interval and omission of anticollision/selection are explicit
+presentation assumptions. See PHYSICS_NOTES.txt for the exact timing derivation.
+
+CALCULATED FIELD AND RECEIVER
+The native antenna board uses its physical layer stack, without explosion.
+The disk is 25.4 mm in diameter. Its illustrative inlay winding and 10 mm gap
+are not measured tag CAD. A coupled thin-loop/RLC model determines the currents
+and changed reader load. The magnetic Jefimenko equation evaluates retarded
+current and current-derivative contributions, including the secondary tag field.
+The 57,600-point field grid (40 x 40 x 36) feeds a ray-marched 3D texture.
+
+The model is not a full material/PCB solve or a calibrated hardware simulation.
+It omits distributed matching, ground-plane/ferrite response, rectifier dynamics,
+and the proprietary ST25R100 analog front end. The receiver voltage is an ideal
+coherent observer at a virtual current-sense point, not a specified chip pin.
+Diagnostics sample that modeled voltage for spectrum, half-bit energy decisions,
+bytes, parity, and CRC. All magnitudes and example memory remain simulated.
+
+GRADIENT FIELD AND AUTOMATIC LOAD INSPECTION
+The volume shows spatial |grad |B||, estimated from the field grid in T/mm.
+It highlights where field magnitude changes quickly with position, not dB/dt.
+It does not directly represent induced voltage. Thirty-two field-line seeds
+are integrated in both directions, and 216 arrows occupy a 6 x 6 x 6 grid.
+The section plane is removed. C toggles the cloud; F toggles the field lines.
+
+Around the first payload load edge, a labeled LOAD DELTA view crossfades in,
+then returns to the total field. The difference is total field minus the same
+powered tag with modulation disabled: it isolates the effect of switched load,
+not a separate reply wave. Total and difference render with separate scales.
+Only their rendered images crossfade; their physical fields are never mixed
+into a synthetic intermediate quantity. Lines and arrows always show total B.
+There is no manual D/--rf-delta mode.
+
+Field lines are integral curves, not photon or particle trajectories; the
+finite plotting boundary can truncate a curve. At fast rates, magnitude
+summaries blend into carrier RMS with frozen envelope, then a carrier-plus-
+subcarrier summary with a frozen Manchester gate. These are display summaries,
+not exact transient RMS integrals. All line/arrow directions retain actual
+instantaneous phase. Their rapid reversal intentionally aliases at the display
+refresh rate and should not be read as the true carrier frequency.
+
+DISPLAY TIME (RFID scene seconds)
+   0-4    Causal arrival through the first 0.2 ns
+   4-6    Smooth transition to carrier inspection rate
+   6-16   Steady carrier inspection; exactly eight cycles elapsed by second 16
+  16-24   Smooth logarithmic acceleration into the energization skip
+  24-26   Fast traversal
+  26-32   Smooth braking to the READ start at physical 5 ms
+  32-36   READ command
+  36-39   Frame delay
+  39-48   Reply start and approach to the first payload load edge
+  48-53   First payload load edge and its following 0.2 ns
+  58/62/66  First / second / third data bit complete
+  66-80   Remaining reply; completion at second 80
+
+This is the selected Balanced timeline. Physical time is monotone with a
+continuous local rate. The clock and rate reflect pause and playback speed;
+the orange badge names the current stage.
+
+CAMERA AND PCB LAYERS
+One deterministic camera circles in the same direction at about one revolution
+per 15 display seconds. It begins about 8 degrees above the board, dips beneath
+the board during energization, and returns to its low angle by second 32.
+Start/end distances are 112 mm; closest approach is 46.667 mm. These are +25%
+and -25% magnification relative to the preceding 140/35 mm camera.
+The final third includes a gently recentered, 71.6-degree PCB overview. At
+60-70 seconds it shows ALL,L1,L2,L3,L4 twice, one second each. It returns to
+the normal 38-degree angle and tag focus by second 76. Layers are otherwise
+all visible. The inspection changes no modeled currents, load or antenna.
+
+COMPANION DISPLAY
+The left side shows an actual central x/z field section at y=0, using a small
+40x3x36 retarded-kernel slab. Gradient units, physical time, carrier/subcarrier
+summaries and rainbow palette match the main view. The main volume publishes
+its adaptive delta scale, preventing independent color renormalization.
+The right side stacks the three physical-signal plots; Reader/Tag stays on the
+primary. This is not a screenshot or a second field plane in the 3D scene.
+
+RECEIVER PLOTS
+The DFT analyzes the modeled coherent receiver output, after carrier removal;
+it is not the raw antenna spectrum. Before tag modulation there should be
+little signal. The trailing window includes preceding silence at reply start,
+so its subcarrier peak grows as the window fills. Diagnostic sampling continues
+to use the switched physical model independently of rendering summaries.
+
+CAPTURE CLOCK
+--at selects full playlist time and starts paused.
+15 starts RFID: --at 65 captures RFID second 50. Use --capture for the native
+canvas or --window-capture for the actual presented window framebuffer.
+There are no timing-study or camera-variant options in this selected version.
+
+VALIDATION (from chess_engine, without a window)
+  make visual_check_rfid visual_check_physics visual_check_diagnostics visual_check_field_math
+
+These cover framing/CRC/parity, modeled receive-bit recovery, analytical field
+references, causal/load-response timing, kernel accuracy, RMS summaries, and
+receiver diagnostics. They validate this declared model, not its assumed circuit
+against physical hardware. Native-window visual review remains a separate check.

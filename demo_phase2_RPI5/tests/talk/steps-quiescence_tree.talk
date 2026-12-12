@@ -1,0 +1,44 @@
+# Lane steps-engine (the user's feedback of 2026-12-07): bot_quiescence at half speed in three steps, and
+# tree_real playing every depth out. bot_quiescence holds at the end of each step until Space: pictured
+# held on steps 1 and 2 and on the last; Left goes back a step. tree_real: pictured in pass 7 (13 s), past
+# where the slide used to jump, and held on the whole search.
+#! seconds 150
+slide bot_quiescence
+expect slide=bot_quiescence
+expect steps=3
+until held
+expect step=1
+shot quiescence_step1.png
+key SPACE
+frames 2
+expect step=2
+expect play=run
+until held
+shot quiescence_step2.png
+key SPACE
+frames 2
+expect step=3
+until held
+shot quiescence_step3.png
+key LEFT
+frames 2
+expect slide=bot_quiescence
+expect step=2
+key SPACE
+frames 2
+key SPACE
+frames 3
+expect slide!=bot_quiescence
+slide tree_real
+expect slide=tree_real
+wait 1
+pause
+seek 13
+frames 3
+shot tree_real_t13.png
+resume
+until held
+expect play=held
+shot tree_real_held.png
+log
+quit

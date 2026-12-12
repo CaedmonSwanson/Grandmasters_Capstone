@@ -1,0 +1,74 @@
+# The help card, the quit question and the COLOR window (lane loop-c, after the segment A review). The
+# cards are above every window, so Esc closes the card and never the window behind it: with SOURCE CODE
+# open, CTRL+Q then ESC leaves SOURCE CODE open, and the next SPACE moves on (the card no longer takes
+# it); the same with DETAIL on the tree. The COLOR window, which the CRT's final pass lays over
+# everything, waits off the CRT while a card is up and takes no input (it stays open: tool.color=1) and
+# comes back when the card closes; the GUI's hover cards (NEXT's here) are drawn above it. Every picture
+# is the frame as the CRT shows it, the COLOR window included, on a page and on the video. The pointer
+# is parked off every button between the parts. Needs this machine's copy of the video for its last
+# picture. Pictures go to $LAB_TALK_CAPTURE.
+#! seconds 90
+slide engine_speed
+frames 3
+key C
+frames 3
+expect tool.code=1
+key CTRL+Q
+frames 3
+shot cards_quit_over_code.png
+key ESC
+frames 3
+expect tool.code=1
+key SPACE
+frames 3
+expect slide=bot_two_parts
+expect tool.code=1
+tool code close
+frames 2
+tool color open
+frames 3
+shot color_open.png
+key CTRL+Q
+frames 3
+expect tool.color=1
+shot cards_quit_over_color.png
+key ESC
+frames 3
+expect tool.color=1
+shot color_after_quit.png
+key SPACE
+frames 3
+expect slide=bot_alphabeta
+key H
+frames 3
+expect tool.color=1
+shot cards_help_over_color.png
+key ESC
+frames 3
+expect tool.color=1
+move @next
+frames 3
+shot color_hover_next.png
+move -1000 -1000
+tool color close
+slide tree_real
+frames 3
+tool detail open
+frames 3
+expect tool.detail=1
+key CTRL+Q
+frames 3
+key ESC
+frames 3
+expect tool.detail=1
+expect slide=tree_real
+tool detail close
+tool color open
+slide video
+until ready
+wait 1
+expect tool.color=1
+expect gui>0.99
+shot video_color.png
+log
+quit

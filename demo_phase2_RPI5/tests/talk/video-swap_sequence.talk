@@ -1,0 +1,51 @@
+# The video slide's forced swap (lane video-swap): the presenter swaps the boards with SWAP BOARDS in COLOR
+# on vga_adapter, then goes on to the video, which keeps them swapped (nothing changes), shows them as
+# fitted 5 s into the video, swapped again at 10 s, and as fitted from 15 s to the end, when the board
+# file the swap wrote is put back as it was at start (here: none, so board= is the start's again). The
+# state line's vga.swapped says what the CRT shows; vga.shown, the encoding sent. On this Mac the swap's
+# stand-in (the reversed bit order through the window's last pass) is in every picture. Needs this
+# machine's copy of the video (show_video in config/link.conf, else ~/Desktop/phase2_media/...).
+#! seconds 90
+slide vga_adapter
+frames 3
+expect board=corrected
+expect vga.swapped=0
+tool color open
+frames 3
+click 1474 140
+frames 3
+expect board=reversed
+expect vga.swapped=1
+wait 0.5
+shot swap_presenter.png
+tool color close
+frames 2
+slide video
+frames 2
+expect slide=video
+expect vga.swapped=1
+until ready
+wait 2
+shot swap_video_t02.png
+expect vga.swapped=1
+wait 4.5
+shot swap_video_t06.png
+expect vga.swapped=0
+expect vga.shown=corrected
+wait 5
+shot swap_video_t11.png
+expect vga.swapped=1
+expect vga.shown=reversed
+wait 5
+shot swap_video_t16.png
+expect vga.swapped=0
+expect board=corrected
+wait 3.5
+expect vga.swapped=0
+log
+next
+frames 3
+expect vga.swapped=0
+expect board=corrected
+log
+quit

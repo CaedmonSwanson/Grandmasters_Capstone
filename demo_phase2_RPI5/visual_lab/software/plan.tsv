@@ -1,0 +1,181 @@
+# The source viewer's folder plan (design code.md 2.3). Hand-written; read by tools/software_view.py,
+# which walks the trees below, gives every file its folder by the R lines and writes manifest.tsv,
+# SOURCES.lock and the copies of the trees that are not in this repository.
+#
+# TAB-separated. Three kinds of line:
+#   T  tree  label  copy folder under visual_lab/software (- = not copied)  where it is (first that exists;
+#      a path from demo_phase2_RPI5, or $VARIABLE)
+#   D  folder id  label                      one line a folder, in the explorer's order
+#   R  tree  folder id (- = left out)  mark (hand | team | ours | lib) or why it is left out  patterns
+# A pattern is matched against the whole path inside its tree: * is any run of characters but /,
+# ? one character, ** any run. The first matching R line wins; a file no line matches is an error.
+
+T	pi5	Raspberry Pi 5 project (demo_phase2_RPI5)	-	.
+T	chessboard	Chessboard firmware (chessboard_play)	chessboard_fw	../chessboard_play
+T	input	Input board firmware (control_board_fw)	control_board_fw	../control_board_fw
+T	pi3b	Raspberry Pi 3B+ project (demo_phase2_RPI3B), its own files	pi3b	../demo_phase2_RPI3B
+T	lab	The Chess Lab	lab	$LAB_CHESS_LAB	visual_lab/software/lab
+
+D	bot	CHESS BOT
+D	bot/engine	engine
+D	bot/harness	harness
+D	bot/worker	worker
+D	bot/recorder	recorder
+D	bot/tools	tools
+D	bot/lab	lab
+D	bot/lab/demo	demo
+D	bot/lab/rules	rules
+D	bot/lab/tools	tools
+D	bot/lab/id_pv_20261018	id_pv_20261018
+D	bot/lab/tt_study_20261017	tt_study_20261017
+D	bot/lab/see_q_20261018	see_q_20261018
+D	bot/lab/q_order_20261019	q_order_20261019
+D	bot/lab/delta_integration_20261018	delta_integration_20261018
+D	rfid	RFID BOARDS
+D	rfid/drivers	drivers
+D	rfid/tasks	tasks
+D	rfid/analysis	analysis
+D	rfid/tools	tools
+D	chessboard	CHESSBOARD CONTROL BOARD
+D	chessboard/app	app
+D	chessboard/tasks	tasks
+D	chessboard/protocol	protocol
+D	chessboard/drivers	drivers
+D	chessboard/config	config
+D	chessboard/util	util
+D	chessboard/docs	docs
+D	input	INPUT BOARD
+D	input/source	source
+D	input/test	test
+D	input/tools	tools
+D	pi5	RASPBERRY PI 5 / MAIN DISPLAY
+D	pi5/program	program
+D	pi5/talk	talk
+D	pi5/pages	pages
+D	pi5/game	game
+D	pi5/board_io	board_io
+D	pi5/link	link
+D	pi5/tree	tree
+D	pi5/rfid	rfid
+D	pi5/scan	scan
+D	pi5/system	system
+D	pi5/pcb	pcb
+D	pi5/show	show
+D	pi5/windows	windows
+D	pi5/platform	platform
+D	pi5/config	config
+D	pi3b	RASPBERRY PI 3B+ / SECOND DISPLAY
+D	pi3b/program	program
+D	pi3b/player	player
+D	pi3b/views	views
+D	pi3b/project	project
+D	vga	VGA ADAPTERS
+D	vga/output	output
+D	vga/signal	signal
+D	vga/setup	setup
+D	tools	TOOLS AND TESTS
+D	tools/deploy	deploy
+D	tools/build	build
+D	tools/board	board
+D	tools/measure	measure
+D	tools/linux_check	linux_check
+D	tools/tests	tests
+D	tools/other	other
+
+R	<tree>  <folder id, or - for left out>  <mark: hand	team	ours	lib; or why it is left out>  <pattern>...
+R	pi5	bot/engine	hand	chess.c chess.h search.c search.h piece_tables.c piece_tables.h
+R	pi5	bot/harness	ours	bot_fight/* bot_registry.h bot_worker.* tools/discover_bots.py
+R	pi5	bot/worker	ours	visual_lab/live/*
+R	pi5	bot/recorder	ours	tree_view/*
+R	pi5	-	data: test positions	tools/engine_bench_data/**
+R	pi5	bot/tools	ours	tools/engine_* tools/talk_session* visual_lab/talk/data/engine_*
+R	lab	-	the same bytes are under bot/engine and bot/harness	chess.c chess.h search.c search.h piece_tables.c piece_tables.h bot_registry.h bot_worker.c bot_worker.h
+R	lab	bot/lab	ours	main.c ui.c ui.h pieces.c pieces.h Makefile Makefile.dev README.md README.txt performance_test.c
+R	lab	bot/lab/demo	ours	demo/*.c demo/*.h demo/README.txt
+R	lab	bot/lab/rules	ours	rules_test.c rules_test.h rules_cases.c rules_adapter.c
+R	lab	bot/lab/tools	ours	tools/*.py
+R	lab	bot/lab/id_pv_20261018	ours	analysis/id_pv_20261018/*.c analysis/id_pv_20261018/*.py analysis/id_pv_20261018/*.sh
+R	lab	bot/lab/tt_study_20261017	ours	analysis/tt_study_20261017/*.c analysis/tt_study_20261017/*.py analysis/tt_study_20261017/*.sh
+R	lab	bot/lab/see_q_20261018	ours	analysis/see_q_20261018/*.c analysis/see_q_20261018/*.py analysis/see_q_20261018/*.sh
+R	lab	bot/lab/q_order_20261019	ours	analysis/q_order_20261019/*.c analysis/q_order_20261019/*.py analysis/q_order_20261019/*.sh
+R	lab	bot/lab/delta_integration_20261018	ours	analysis/delta_integration_20261018/*.c analysis/delta_integration_20261018/*.py analysis/delta_integration_20261018/*.sh
+R	lab	-	older copies of the Pi 5 project's files, outside engines, built files, data and reports	**
+R	chessboard	rfid/drivers	team	source/drivers/st25r100.* source/drivers/nfc_a.* source/drivers/rfid_board.* source/drivers/tca9534.*
+R	chessboard	rfid/tasks	team	source/tasks/task_chain.* source/tasks/task_bringup.* source/tasks/task_console.* source/tasks/task_led_test.*
+R	pi5	-	data: the team's measured VNA sweeps	visual_lab/rf/measured/**
+R	pi5	rfid/analysis	ours	visual_lab/rf/*
+R	pi5	rfid/tools	ours	tools/rf_*
+R	chessboard	chessboard	team	README.md main.c Makefile FreeRTOSConfig.h
+R	chessboard	chessboard/app	team	source/app/*
+R	chessboard	chessboard/tasks	team	source/tasks/*
+R	chessboard	chessboard/protocol	team	source/protocol/*
+R	chessboard	chessboard/drivers	team	source/drivers/*
+R	chessboard	chessboard/config	team	source/config/*
+R	chessboard	chessboard/util	team	source/util/*
+R	chessboard	chessboard/docs	team	docs/*.md release/FLASHING.txt
+R	chessboard	-	vendor board support package	bsps/**
+R	chessboard	-	library pointers	libs/** deps/**
+R	chessboard	-	editor index (binary)	.cache/**
+R	chessboard	-	built firmware image	release/*.hex*
+R	chessboard	-	binary document	*.pdf
+R	chessboard	-	licence text of the project template	LICENSE
+R	chessboard	-	tool settings	.* project_info.json version.xml
+R	input	input	ours	README.md
+R	input	input	ours	Makefile
+R	input	input/source	ours	source/*
+R	input	input/test	ours	test/*
+R	input	input/tools	ours	tools/*
+R	input	-	vendor board support package	bsps/**
+R	input	-	library pointers	libs/** deps/**
+R	input	-	built firmware image	release/**
+R	input	-	tool settings	.*
+R	pi5	pi3b/program	ours	visual_lab/tree3d/secondary_main.c visual_lab/tree3d/second_view.* visual_lab/tree3d/second_resume.* visual_lab/tree3d/fast_lines.h
+R	pi5	pi3b/player	ours	visual_lab/tree3d/secondary_player.* visual_lab/tree3d/piece_atlas.*
+R	pi5	pi3b/views	ours	visual_lab/tree3d/secondary_* visual_lab/tree3d/sensor_history.* visual_lab/talk/companion* visual_lab/talk/companions/*
+R	pi3b	pi3b/project	ours	Makefile README.md README.txt config/link.conf config/quality.conf platform/display.ini platform/firstboot.sh
+R	pi3b	-	byte copy of a Pi 5 project file (tools/sync_rpi3b.py)	**
+R	pi5	vga/output	ours	visual_lab/display.* visual_lab/display_redirect.h visual_lab/dac_encode.h visual_lab/output_map.* visual_lab/output_control.* visual_lab/test_patterns.*
+R	pi5	vga/signal	ours	visual_lab/tree3d/vga_signal* visual_lab/tree3d/VGA_NOTES.txt visual_lab/link/link_vga.*
+R	pi5	vga/setup	ours	platform/crtctl.py platform/dac_gamma.py platform/kms.py platform/vga_swap.py tools/patch_raylib_drm.py
+R	pi5	tools/deploy	ours	tools/deploy.sh tools/sync_rpi3b.py tools/software_view.py tools/flash_card.py tools/stage_card.py tools/make_user.py tools/ext4ro.py
+R	pi5	tools/build	ours	tools/setup_raylib.py tools/rfid_bake.c
+R	pi5	tools/build	ours	visual_lab/talk/mk/*
+R	pi5	tools/board	ours	tools/board_*
+R	pi5	tools/measure	ours	tools/crt.py tools/*bench*.sh tools/show_test.sh tools/pngdiff.py tools/fake_input.c
+R	pi5	tools/linux_check	ours	tools/linux_check/*
+R	pi5	-	measurement output	tools/*_results.txt
+R	pi5	-	test data	tests/*.tsv
+R	pi5	tools/tests	ours	tests/* visual_lab/tree3d/tests/TREE_DENSITY.txt visual_lab/tree3d/tests/* visual_lab/tests/* visual_lab/pcb/tests/* tools/check_* tests/talk/*
+R	pi5	tools/other	ours	tools/*
+R	pi5	pi5	ours	README.md README.txt Makefile
+R	pi5	pi5/program	ours	visual_lab/tree3d/main.c visual_lab/tree3d/README.txt visual_lab/tree3d/presentation.h visual_lab/tree3d/navigation.h visual_lab/tree3d/camera_control.* visual_lab/tree3d/profile.* visual_lab/tree3d/postfx.* visual_lab/tree3d/static_geometry.* visual_lab/quality.*
+R	pi5	pi5/game	ours	pieces.*
+R	pi5	pi5/talk	ours	visual_lab/tree3d/talk_loop.inc
+R	pi5	pi5/pages	ours	visual_lab/talk/pages/*
+R	pi5	-	data: measured results and tables	visual_lab/talk/data/**
+R	pi5	pi5/talk	ours	visual_lab/talk/*
+R	pi5	pi5/game	ours	visual_lab/play/*
+R	pi5	pi5/board_io	ours	visual_lab/board_io/*
+R	pi5	pi5/link	ours	visual_lab/link/*
+R	pi5	pi5/tree	ours	visual_lab/tree3d/tree_* visual_lab/tree3d/trace_data.h visual_lab/tree3d/live_view.* visual_lab/tree3d/search_context.* visual_lab/tree3d/inspect_position.* visual_lab/tree3d/eval_view.* visual_lab/tree3d/TREE_GEOMETRY.txt visual_lab/tree3d/EVAL_VIEW.txt
+R	pi5	pi5/rfid	ours	visual_lab/tree3d/rfid* visual_lab/tree3d/PHYSICS_NOTES.txt visual_lab/tree3d/RFID_MODEL.txt
+R	pi5	pi5/scan	ours	visual_lab/tree3d/full_board.* visual_lab/tree3d/acquisition_model.* visual_lab/tree3d/chess_models.*
+R	pi5	pi5/system	ours	visual_lab/tree3d/system_* visual_lab/tree3d/circuit_* visual_lab/tree3d/crt_model.* visual_lab/tree3d/sensor_live.*
+R	pi5	pi5/pcb	ours	visual_lab/pcb/* visual_lab/schematic/*
+R	pi5	pi5/show	ours	visual_lab/tree3d/show.* visual_lab/video*
+R	pi5	pi5/windows	ours	visual_lab/tree3d/code_view* visual_lab/tree3d/curves_ui.*
+R	pi5	pi5/windows	ours	visual_lab/tree3d/pcb_view* visual_lab/tree3d/tool_window.h
+R	pi5	pi5/platform	ours	platform/* platform/recorder/*
+R	pi5	-	the user's own settings	config/tree.conf config/vga.conf config/curves*.conf
+R	pi5	-	made on each machine, not deployed	config/engine_*.txt
+R	pi5	pi5/config	ours	config/*
+R	pi5	-	third-party code, unchanged (raylib 5.5, Linux headers)	vendor/**
+R	pi5	-	data: boards, schematics, fonts, models, the recorded search	visual_lab/assets/**
+R	pi5	-	the viewer's own data and copies	visual_lab/software/**
+R	pi5	-	work records	optlog/** OPTIMIZATION_LOG.txt
+R	pi5	-	built firmware image	board_fw/**
+R	pi5	-	build output	build/** **/__pycache__/** **/generated/**
+R	pi5	-	pictures	**/captures/**
+R	pi5	-	data: the stored search	talk_session/**
+R	pi5	-	system file	**/.DS_Store
+R	pi5	-	build output	.chess-build-platform

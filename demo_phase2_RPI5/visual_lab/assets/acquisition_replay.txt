@@ -1,0 +1,54 @@
+ACQUISITION REPLAY V1
+
+The default is a modeled NFC-A inventory of the checked chess position. The
+example disk tags are assumed NTAG215; chip identification is not yet measured.
+Example UIDs are enrollment fixtures, not IDs read from the retail tags.
+UIDs identify enrolled pieces in host software. A Type2 READ is NOT required
+to identify a piece; the magnified field demonstration separately shows READ.
+
+Run either display with LAB_ACQUISITION_REPLAY=/absolute/path/events.tsv.
+Both local display processes inherit it. Input is transport independent; actual
+firmware can export this schema after USB/UART/SPI capture. No networking added.
+acq_load_replay() also exposes explicit loading to other program integrations.
+Invalid input leaves the previous loaded source intact.
+
+First line is REQUIRED:
+# acquisition-v1 source=measured
+or
+# acquisition-v1 source=modeled
+Optional: # duration_us=320000
+
+Each subsequent non-comment line has13 TAB-separated fields:
+timestamp_us duration_us chain board antenna operation status tx_bits tx_hex rx_hex uid_hex piece square
+Indices chain/board/antenna are0..3. Square a1=0..h8=63, and must agree with
+chain=module row, board=module column, antenna=local(bottom-left,bottom-right,
+top-left,top-right). Missing bytes/UID/piece use a dash. Hex is contiguous,
+even-length, maximum32 bytes; UID is empty or7 bytes. Piece is PNBRQK/pnbrqk.
+Timestamps denote operation START, durations its completion latency.
+
+Operation IDs:
+0 mux select,1 field guard,2 REQA,3 anticollision CL1,4 select CL1,
+5 anticollision CL2,6 select CL2,7 UID-to-piece enrollment lookup,
+8 Type2 READ,9 HALT.
+Status IDs:0 pending,1 OK,2 timeout/no tag,3 collision,4 CRC error,5 unmapped.
+Only successful UID mapping and a REQA timeout complete a square. A collision
+or CRC error must be retried by the recorded controller before committing it.
+Bytes are over-air NFC-A payloads: CRC included where applicable; parity and
+framing excluded. REQA is7 bits. These bytes are NOT arbitrary SPI wire bytes.
+Host FIFO helpers add ST25R100 write5F/readDF, but framing, bit count, timers,
+IRQ handling and transmit6A remain separate operations in the actual driver.
+
+Model assumptions: four independently scheduled FFC chains, one reader/antenna
+per chain active at once;20ms slot,5ms field guard, approximate frame turnaround,
+1ms empty-square timeout. Full acquisition320ms is stretched to15 display sec.
+All four carrier previews are intentionally slowed tofour visible cycles/slot;
+the sparse cached field uses the existing coupled-loop model, not full PCB FEM.
+EM interference between simultaneously energized chains has not been solved.
+Native hardware: ST25R100 U100, NC7SZ19 decoder, TCA9534A I/O expanders (RF/LED
+roles), NTJD5121 antenna switching,24-pin FFC J600/J601. Mux addresses/port masks
+are deliberately absent until jumper population and exact driver are available.
+
+Sources:
+https://www.st.com/resource/en/datasheet/st25r100.pdf (FIFO and transceive)
+https://www.nxp.com/docs/en/data-sheet/NTAG213_215_216.pdf (REQA, cascaded UID selection)
+Native Top,Connector,IO_Expander,1_to_4_Demultiplexer,RFID_IC and Antenna SchDoc.

@@ -1,0 +1,16 @@
+# The input board's stand-in that can turn the dial (tools/board_sim.py on a pseudo-terminal,
+# CONTRACT.md 10.8; pty_board cannot): three detents clockwise, a second's pause, then a click of
+# SW400. The runner starts the stand-in before the program, gives its terminal as LAB_BOARD_PORT and
+# begins its steps once the program has opened the port and asked for the board ("?"), so nothing is
+# sent into the half second the program drops after opening. The run's record (run.log) lists the
+# turns and the press with their times and the lines the program sent back; the stand-in is stopped
+# by its process id at the end. The talk waits on input_live, the slide that shows the input board
+# live, and saves its picture after the turns and the click.
+#! sim turn 3; wait 1; click S400
+#! seconds 60
+slide input_live
+expect slide=input_live
+wait 5
+shot sim_dial_input_live.png
+log
+quit

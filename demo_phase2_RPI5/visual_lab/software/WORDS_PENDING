@@ -1,0 +1,2 @@
+# While this file exists, tools/software_view.py lets a file with no words (no W line in summaries.tsv
+# and no header comment) pass with a warning. Lane code-words writes the missing words and removes it.

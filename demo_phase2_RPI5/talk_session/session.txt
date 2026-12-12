@@ -1,0 +1,14 @@
+# The stored search, written by build/talk_session from config/talk_session.conf (bot.md 2.3).
+moves    = e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 d2d3 f8c5 b1c3 e8g8 e1g1 h7h6 c1e3 c5b6 c3d5 d7d6 a1c1 c6a5 c4b3 f6d5 e4d5 f7f5 f1e1 a5b3 a2b3 c8d7 c2c4 d8e7 d3d4 e5e4
+depth    = 9
+capacity = 500000
+time_ms  = 99000
+bot      = pc_tb_killer_TT_ID_PV_SEE
+opponent = Stockfish 2000
+label    = THE BOT V STOCKFISH 2000, WHITE'S MOVE 16
+origin   = chess_engine/bot_fight/results/run_20261018_050700_73362_10/game_009.pgn, after 30 plies
+machine  = Apple M5 Pro
+recorded = 2026-12-06T22:25:25
+seconds  = 2.9
+positions = 7402550
+own_san  = c5

@@ -1,0 +1,5 @@
+Chessboard control board (CY8C624AAZI-S2D44)
+
+Build from the project directory with the Infineon programming tools.
+Use a MiniProg4 or an external-capable KitProg3 on J100 (SWD). Power the board,
+then run make program. See ../README.md and ../docs/packet.md for details.

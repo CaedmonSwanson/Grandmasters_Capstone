@@ -1,0 +1,27 @@
+# The video slide taken over in a pair (lane loop-c; spine.md 2.8, ruling 54): the Pi 3B+ project's own
+# second display (OpenGL 2.1) on a loopback port. T while the video plays puts the same video on the
+# second CRT: it starts on a frame held 1 s ahead (TALK_VIDEO_JOIN_LEAD, talk_loop_rules.c) and runs in
+# step once this CRT reaches that frame, so it is never black for show.c's 2 s join lead; T again gives
+# the second CRT back to the visitor's game. The second display's own pictures (0.3 s and 1.5 s after
+# each change: second_NNN_video_interlude_t0.3.png shows the video, not black) and this CRT's go to the
+# run's shots folder; the second display's log says where it joined ("joined the video at").
+#! pair
+#! env LAB_SECOND_SHOT_TIMES=0.3,1.5
+#! seconds 90
+wait 3
+slide vga_adapter
+wait 3
+next
+until ready
+wait 1
+takeover on
+frames 2
+expect second=slide
+wait 3
+shot video_pair_main.png
+takeover off
+frames 2
+expect second=player
+wait 2
+log
+quit

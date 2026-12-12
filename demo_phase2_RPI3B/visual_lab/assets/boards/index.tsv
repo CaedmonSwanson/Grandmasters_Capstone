@@ -1,0 +1,5 @@
+rfid	RFID Chess Squares	rfid.pcbviz
+chessboard	Chessboard Control	chessboard.pcbviz
+sensor	Sensor Control	sensor.pcbviz
+power	Power Supply	power.pcbviz
+dac	GPIO VGA DAC	dac.pcbviz

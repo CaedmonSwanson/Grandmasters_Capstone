@@ -1,0 +1,36 @@
+# char_baseline.txt - functions whose machine code depends on plain char's sign, read and accepted.
+#
+# Plain char is signed on this Mac and unsigned on the Pis (aarch64 Linux). The Linux check
+# (run.py, make check_linux) compiles every unit both ways with chardiff.py; the functions below
+# compile differently, and were read line by line on 2026-12-06 (lane plat-linux): for every byte
+# they can meet they behave the same on both machines, for the reason given. The usual reasons:
+# a range test such as c>='0'&&c<='9' fails for a byte of 128 or more either way; strchr and ==
+# compare as char; printf's %c prints the same byte. run.py lists any other function whose code
+# differs, "TO REVIEW": read it the same way, then add a line here (or fix the code: a cast to
+# unsigned char before a table index, a ctype call or arithmetic on the byte's value).
+#
+# source                               function                # why the Pis behave the same
+tests/play_test.c                      main                    # sq() of literal square names ("e2"): ASCII
+tests/play_test.c                      move_on_board           # the same: sq() of literal square names
+visual_lab/board_io/board_link.c       board_link_feed         # == '\n' and '\r'; then dec_u32 and hex_digit, below
+visual_lab/board_io/board_link.c       dec_range               # dec_u32, below
+visual_lab/board_io/board_link.c       dec_u32                 # '0'..'9' range test before the byte is used as a digit
+visual_lab/board_io/board_link.c       hex_byte                # hex_digit: range tests; -1 for any other byte either way
+visual_lab/board_io/board_link.c       hex_pair                # hex_byte
+visual_lab/live/live_io.c              board_valid             # strchr and == on the piece letters
+visual_lab/play/piece_tags.c           piece_tags_load         # hex_digit's range tests on the UID column
+visual_lab/play/play_game.c            play_update             # squares from the game's own UCI text ("g1f3"), always ASCII
+visual_lab/play/play_position.c        play_position_from_fen  # '1'..'8' range test; tolower and islower get (unsigned char); strchr
+visual_lab/tree3d/acquisition_model.c  acq_load_replay         # the piece letter through strchr; hex through isxdigit((unsigned char))
+visual_lab/tree3d/acquisition_model.c  acq_snapshot            # piece_valid: strchr
+visual_lab/tree3d/acquisition_model.c  acq_write_fixture       # piece_valid; %c prints the same byte
+visual_lab/tree3d/acquisition_model.c  fixture_chain           # piece_valid: strchr
+visual_lab/tree3d/code_view.c          open_file               # colour_line: the quote character compared with ==
+visual_lab/tree3d/full_board.c         full_board_world        # valid_piece: strchr
+visual_lab/tree3d/inspect_position.c   walk_replay             # SAN letters by range ('a'..'h', '1'..'8') and strchr
+visual_lab/tree3d/live_view.c          load_trace              # parse_int: digits by range; isspace((unsigned char))
+visual_lab/tree3d/search_context.c     search_context_load     # board cells through strchr and ==
+visual_lab/tree3d/secondary_sensor.c   i2c_meaning             # a segment's letter from a table of ASCII letters, printed with %c
+visual_lab/tree3d/secondary_system.c   secondary_system_draw   # piece letters printed with %c
+visual_lab/tree3d/vga_signal.c         vga_signal_draw_scope   # "RGB"[channel] printed with %c
+visual_lab/tree3d/vga_signal.c         vga_signal_net_active   # net names from the code's own table: == and a '0'..'5' range test

@@ -1,0 +1,35 @@
+# The fixed piece table: every piece's RFID tag UID and the piece it is.
+# Read from the board in the start position on 2026-12-06 03:47 by tools/read_piece_tags.py --start.
+# uid<TAB>piece code (chess.h: 1 pawn .. 6 king, +8 black)<TAB>piece<TAB>its square in the start position
+044350BC460289	4	white rook	a1
+0423ACB6460289	2	white knight	b1
+0403AFB2460289	3	white bishop	c1
+048389B5460289	5	white queen	d1
+04D348C0460289	6	white king	e1
+0413DCC2460289	3	white bishop	f1
+046355B4460289	2	white knight	g1
+04C355BF460289	4	white rook	h1
+04B3B4BF460289	1	white pawn	a2
+045310B6460289	1	white pawn	b2
+043394B4460289	1	white pawn	c2
+04D3ECB6460289	1	white pawn	d2
+042335BB460289	1	white pawn	e2
+04134AC0460289	1	white pawn	f2
+04A396BA460289	1	white pawn	g2
+04A331C1460289	1	white pawn	h2
+0453C6C1460289	9	black pawn	a7
+04A390B1460289	9	black pawn	b7
+0433E9B5460289	9	black pawn	c7
+044355B6460289	9	black pawn	d7
+04134BB0460289	9	black pawn	e7
+043318B2460289	9	black pawn	f7
+04E307BF460289	9	black pawn	g7
+04F363BD460289	9	black pawn	h7
+048374B5460289	12	black rook	a8
+0403EAC4460289	10	black knight	b8
+047366B3460289	11	black bishop	c8
+04D36AB5460289	13	black queen	d8
+0493C8BE460289	14	black king	e8
+04B3A4BA460289	11	black bishop	f8
+04E335B9460289	10	black knight	g8
+04F315B7460289	12	black rook	h8

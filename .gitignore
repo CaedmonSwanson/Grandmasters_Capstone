@@ -1,0 +1,31 @@
+build/
+*.o
+*.a
+__pycache__/
+generated/
+*.rfb
+.chess-build-platform
+*.dSYM
+.DS_Store
+**/tools/bench_results.txt
+**/captures/
+demo_phase2_RPI5/tools/secondary_bench_results.txt
+**/tools/scenes_bench_results.txt
+# the TREE DETAIL sliders (written by the program, the user's own on each Pi; not in git, not deployed)
+demo_phase2_RPI5/config/tree.conf
+# the user's own display settings on each machine (never committed, never deployed over)
+**/config/vga.conf
+**/config/curves.conf
+**/config/curves_peer.conf
+# The published talk fixture is kept in Git. Ignore locally generated recordings and measurements.
+demo_phase2_RPI5/talk_session*/
+!demo_phase2_RPI5/talk_session/
+demo_phase2_RPI5/talk_session/worker.log
+demo_phase2_RPI5/config/engine_*.txt
+**/tools/slide_bench_results.txt
+
+# Build outputs and local configuration
+*.hex
+*.hex.sha256
+mtb_shared/
+.env

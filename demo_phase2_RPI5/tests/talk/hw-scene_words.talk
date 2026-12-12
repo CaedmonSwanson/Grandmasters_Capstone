@@ -1,0 +1,80 @@
+# The old show's words, hidden in the talk (lane hw-scene; deck_hw.md 2.4 and 2.12, CONTRACT.md 5.16):
+# every SYSTEM and RFID window slide of the deck, paused near its start, in its middle and near its
+# end, with no input board on its port. On these slides the talk hides the SYSTEM scene's own panel
+# and strip and the RFID scene's [C] CLOUD and [F] LINES buttons, whose words are the old show's:
+# "Click a PCB to open its animation" (a click never jumps in the talk), "No KitProg3 serial port
+# (LAB_BOARD_PORT names one)", the panel's "ECE453 / SIGNAL PATH". make check_talk_words reads every
+# picture with the Mac's text recognition (tools/talk_words.swift) and fails on any such word; the
+# input board live is hw-scene_words_live.talk. Pictures go to $LAB_TALK_CAPTURE.
+#! seconds 120
+slide title
+wait 0.5
+seek 2
+frames 3
+shot words_title_t002.png
+seek 3.9
+frames 3
+shot words_title_t003.9.png
+slide sys_overview
+wait 0.5
+seek 1
+frames 3
+shot words_sys_overview_t001.png
+seek 6
+frames 3
+shot words_sys_overview_t006.png
+slide rfid_board
+wait 0.5
+seek 2
+frames 3
+shot words_rfid_board_t002.png
+seek 9.8
+frames 3
+shot words_rfid_board_t009.8.png
+slide rfid_field
+wait 0.5
+seek 1
+frames 3
+shot words_rfid_field_t001.png
+seek 14.9
+frames 3
+shot words_rfid_field_t014.9.png
+slide input_live
+wait 0.5
+seek 1
+frames 3
+shot words_input_live_t001.png
+seek 10
+frames 3
+shot words_input_live_t010.png
+slide ctrl_board
+wait 0.5
+seek 1
+frames 3
+shot words_ctrl_board_t001.png
+seek 13.9
+frames 3
+shot words_ctrl_board_t013.9.png
+slide power_board
+wait 0.5
+seek 6
+frames 3
+shot words_power_board_t006.png
+seek 15.9
+frames 3
+shot words_power_board_t015.9.png
+slide vga_adapter
+wait 0.5
+seek 3
+frames 3
+shot words_vga_adapter_t003.png
+seek 12
+frames 3
+shot words_vga_adapter_t012.png
+slide finale
+wait 0.5
+seek 2
+frames 3
+shot words_finale_t002.png
+expect slide=finale
+quit

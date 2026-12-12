@@ -1,0 +1,39 @@
+# The ladder page and the real search slide (lane bot-late; bot.md 2.12, 2.14, T6). bot_ladder draws its
+# six rows from the engine ladder's results file (this machine's, else the Mac's with NOT THIS COMPUTER):
+# pictured at 0 s (names and empty tracks), at 2.0 s (rows filling) and held. tree_real plays REPLAY's
+# passes 1 to 5, dissolves to the replay's last half second and holds on the whole search: pictured in
+# pass 3 (5 s), just after the cut (10.1 s, in the dissolve) and held, where the overlay's plate reads the
+# last depth and the four totals are complete. With the recorded fixture (no talk_session/) tree_real
+# plays the fixture's flight and the overlay shows its plate and legend only; the run passes either way.
+#! seconds 150
+slide bot_ladder
+expect slide=bot_ladder
+wait 1
+pause
+seek 0
+frames 3
+shot bot_ladder_t0.png
+seek 2.0
+frames 3
+shot bot_ladder_t2.0.png
+resume
+until held
+expect play=held
+shot bot_ladder_held.png
+slide tree_real
+expect slide=tree_real
+wait 1
+pause
+seek 5
+frames 3
+shot tree_real_t5.png
+seek 10.1
+frames 3
+shot tree_real_t10.1.png
+resume
+until held
+frames 5
+expect play=held
+shot tree_real_held.png
+log
+quit

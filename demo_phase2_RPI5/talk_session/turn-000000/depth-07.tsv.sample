@@ -1,0 +1,59 @@
+# Live search sample, iteration 7: capacity 500000 (limit 491808 before the PV reserve), 489939 records (467050 main, 22889 quiescence); 2 compactions in 1.7 ms dropped 4887 recorded expansions.
+# Per ply. kind: main or q (quiescence). engine_nodes: the engine entered this many nodes at this ply;
+# expansions: nodes it generated moves for (q: with at least one capture/evasion to try);
+# recorded_exp: expansions whose children are in the file; rate: their conditional sampling rate;
+# records: nodes of this ply in the file; q_leaves: main leaves that ran quiescence.
+ply	kind	engine_nodes	expansions	recorded_exp	rate	records	q_leaves
+0	main	0	1	1	1	1	0
+1	main	26	26	26	1	26	0
+2	main	69	69	69	1	1010	0
+3	main	849	839	839	1	1905	0
+4	main	2565	2403	2403	1	33633	0
+5	main	19304	18295	5787	0.316406	69675	0
+6	main	61234	56010	4207	0.237305	233123	0
+7	main	361857	0	0	1	127677	0
+7	q	0	51025	3873	1	0	361797
+8	q	115027	16524	1286	1	11006	0
+9	q	20695	9497	736	1	4055	0
+10	q	14349	6551	532	1	1770	0
+11	q	9269	5092	425	1	1875	0
+12	q	6661	4416	360	1	1047	0
+13	q	5479	2562	214	1	1211	0
+14	q	3699	1966	184	1	604	0
+15	q	2429	1263	88	1	540	0
+16	q	1664	777	76	1	231	0
+17	q	959	458	61	1	219	0
+18	q	474	272	26	1	128	0
+19	q	305	158	20	1	93	0
+20	q	190	54	12	1	52	0
+21	q	70	24	6	1	44	0
+22	q	36	2	0	1	14	0
+23	q	2	0	0	1	0	0
+# Per root move (engine order): records in the file below it (itself included) and engine nodes entered below it.
+root	san	records	engine_nodes
+0	c5	200340	263067
+1	Bxh6	9992	16857
+2	Bd2	11950	20790
+3	h3	8021	9445
+4	Nd2	83561	129517
+5	Rb1	9390	11339
+6	Bf4	19660	28121
+7	Ra1	12803	14879
+8	Rc2	9473	10421
+9	Rc3	9976	11000
+10	Qd2	9885	11627
+11	Qd3	7836	5012
+12	Qc2	6943	5635
+13	Qe2	5825	3399
+14	Rf1	4901	2924
+15	Re2	6664	2874
+16	Kf1	2978	2923
+17	Kh1	2571	1983
+18	g3	7263	7489
+19	g4	3530	3137
+20	h4	5084	5012
+21	b4	5734	5725
+22	Bg5	10636	13912
+23	Ne5	13137	16190
+24	Ng5	10135	12204
+25	Nh4	11650	11730

@@ -1,0 +1,126 @@
+# The PCB window inside the talk (pcb.md T4; lane pcb-window): opened over a page
+# (engine_speed) by the tool step, then every board on every tab: the copper from the top, in 3D and
+# exploded, the board's schematic sheets and its bill of materials, 25 pictures. Each picture is taken
+# after the view has rested (0.5 s), so it is the sharp one. Then over a hardware slide (ctrl_board),
+# where B opens it on that slide's board. Pictures go to $LAB_TALK_CAPTURE as pcb_<board>_<tab>.png.
+#! seconds 120
+slide engine_speed
+tool pcb open
+expect tool.pcb=1
+pcb board rfid
+pcb tab board
+pcb view top
+expect pcb.board=rfid
+wait 0.5
+shot pcb_rfid_board.png
+pcb view 3d
+wait 0.5
+shot pcb_rfid_3d.png
+pcb view exploded
+wait 0.5
+shot pcb_rfid_exploded.png
+pcb view top
+pcb tab schematics
+expect pcb.tab=schematics
+wait 0.5
+shot pcb_rfid_schematics.png
+pcb tab bom
+expect pcb.tab=bom
+wait 0.3
+shot pcb_rfid_bom.png
+pcb board chessboard
+pcb tab board
+pcb view top
+expect pcb.board=chessboard
+wait 0.5
+shot pcb_chessboard_board.png
+pcb view 3d
+wait 0.5
+shot pcb_chessboard_3d.png
+pcb view exploded
+wait 0.5
+shot pcb_chessboard_exploded.png
+pcb view top
+pcb tab schematics
+expect pcb.tab=schematics
+wait 0.5
+shot pcb_chessboard_schematics.png
+pcb tab bom
+expect pcb.tab=bom
+wait 0.3
+shot pcb_chessboard_bom.png
+pcb board sensor
+pcb tab board
+pcb view top
+expect pcb.board=sensor
+wait 0.5
+shot pcb_sensor_board.png
+pcb view 3d
+wait 0.5
+shot pcb_sensor_3d.png
+pcb view exploded
+wait 0.5
+shot pcb_sensor_exploded.png
+pcb view top
+pcb tab schematics
+expect pcb.tab=schematics
+wait 0.5
+shot pcb_sensor_schematics.png
+pcb tab bom
+expect pcb.tab=bom
+wait 0.3
+shot pcb_sensor_bom.png
+pcb board power
+pcb tab board
+pcb view top
+expect pcb.board=power
+wait 0.5
+shot pcb_power_board.png
+pcb view 3d
+wait 0.5
+shot pcb_power_3d.png
+pcb view exploded
+wait 0.5
+shot pcb_power_exploded.png
+pcb view top
+pcb tab schematics
+expect pcb.tab=schematics
+wait 0.5
+shot pcb_power_schematics.png
+pcb tab bom
+expect pcb.tab=bom
+wait 0.3
+shot pcb_power_bom.png
+pcb board dac
+pcb tab board
+pcb view top
+expect pcb.board=dac
+wait 0.5
+shot pcb_dac_board.png
+pcb view 3d
+wait 0.5
+shot pcb_dac_3d.png
+pcb view exploded
+wait 0.5
+shot pcb_dac_exploded.png
+pcb view top
+pcb tab schematics
+expect pcb.tab=schematics
+wait 0.5
+shot pcb_dac_schematics.png
+pcb tab bom
+expect pcb.tab=bom
+wait 0.3
+shot pcb_dac_bom.png
+tool pcb close
+expect tool.pcb=0
+slide ctrl_board
+wait 1
+key B
+wait 0.5
+expect tool.pcb=1
+expect pcb.board=chessboard
+expect pcb.tab=bom
+shot pcb_over_ctrl_board.png
+log
+quit

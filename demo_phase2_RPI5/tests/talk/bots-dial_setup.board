@@ -1,0 +1,56 @@
+# The boards for bots-dial_setup.talk (lane bots-dial): control_board_fw's pty_board with its simulated
+# chessboard, every piece on its real tag (R17), its dial ("turn N") and the dial's push ("press dial").
+# The visitor sets the game up with the input board alone: the dial goes round the eight bots (one back:
+# bot_v1, the last), three more back to pc_tb_MVV_LVA_q (a fixed-depth bot); the PUSH lights its depth
+# limit and three detents back give depth 3; PUSH, PUSH: the colour, the clock; PUSH again: the bot (lane
+# bots-depth: a fixed-depth bot has no time limit, its greyed time is passed over); LEFT (S400) goes back
+# one setting, to the clock; GO starts the game. The visitor plays e2-e4 and d2-d4, each with GO; the bot
+# answers each at depth 3 and its move is made for it.
+# (A press is held 150 ms: two presses of one button are half a second apart.)
+send start
+expect "visitor's game is ready" 60
+expect "Play: game setup, .*title \"PRESS GO\"" 30
+wait 2
+send turn -1
+expect "Play: set-up: bot bot_v1 \(EST\. \d+\)" 10
+wait 2
+send turn -3
+expect "Play: set-up: bot pc_tb_MVV_LVA_q \(EST\. \d+\)" 10
+wait 3
+send press dial
+expect "Play: set-up: depth 6 \(EST\. \d+\)" 10
+send turn -3
+expect "Play: set-up: depth 3 \(EST\. \d+\)" 10
+wait 3
+send press dial
+expect "Play: set-up: colour white" 10
+wait 0.5
+send press dial
+expect "Play: set-up: clock 30 min" 10
+wait 0.5
+send press dial
+expect "Play: set-up: bot pc_tb_MVV_LVA_q \(EST\. \d+\)" 10
+wait 3
+send press back
+expect "Play: set-up: clock 30 min" 10
+wait 2
+send press go
+expect "Play: GO starts a game" 10
+wait 0.5
+send move e2e4
+expect "Play: game your_turn, .*GO move" 20
+send press go
+expect "Play: you play e2e4" 10
+expect "Play: the bot plays \S+" 30
+expect "Play: game bot_move, moves 2, last (\S+),.*options white 30 min no time limit \(\d+ s kept\) depth 3 est \d+, .*bot pc_tb_MVV_LVA_q depth 3 of 3" 20
+send move \1
+expect "Play: game your_turn, moves 2" 20
+wait 0.5
+send move d2d4
+expect "Play: game your_turn, moves 2, .*GO move" 20
+send press go
+expect "Play: you play d2d4" 10
+expect "Play: the bot plays \S+" 30
+expect "Play: game bot_move, moves 4, last (\S+),.*bot pc_tb_MVV_LVA_q depth 3 of 3" 20
+send move \1
+expect "Play: game your_turn, moves 4" 20

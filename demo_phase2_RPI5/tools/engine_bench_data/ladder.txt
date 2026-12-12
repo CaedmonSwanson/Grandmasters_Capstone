@@ -1,0 +1,14 @@
+# The 12 positions the bot's search is timed on (tools/engine_corpus.py; engine.md 2.2.7).
+# One line a position: position <name> <the moves from the start position, in UCI>.
+position g003_p12 e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 d2d3 f8c5 b1c3 d7d6 e1g1 c6a5
+position g008_p12 e2e4 e7e5 g1f3 b8c6 f1b5 g8f6 e1g1 f6e4 d2d4 e5d4 f1e1 d7d5
+position g013_p12 e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f1c4 f8c5 c2c3 g8f6 e4e5 d7d5
+position g018_p12 e2e4 e7e5 g1f3 g8f6 f3e5 d7d6 e5f3 f6e4 c2c4 f8e7 f1e2 e8g8
+position g003_p40 e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 d2d3 f8c5 b1c3 d7d6 e1g1 c6a5 c4b3 a5b3 a2b3 a7a5 c1g5 h7h6 g5f6 d8f6 c3d5 f6d8 b3b4 c7c6 b4c5 c6d5 e4d5 e8g8 c2c4 f7f6 d3d4 c8g4 c5c6 e5e4 h2h3 e4f3 h3g4 f3g2 g1g2 a8c8
+position g008_p40 e2e4 e7e5 g1f3 b8c6 f1b5 g8f6 e1g1 f6e4 d2d4 e5d4 f1e1 d7d5 f3d4 d8f6 b1c3 f8e7 d4c6 b7c6 c3d5 f6f2 g1h1 c8g4 c1g5 g4d1 b5c6 e8f8 g5e7 f8g8 a1d1 f2c2 c6a8 e4f2 h1g1 f2d1 e7h4 g7g5 d5c3 d1c3 e1e5 g5h4
+position g013_p40 e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f1c4 f8c5 c2c3 g8f6 e4e5 d7d5 e5f6 d5c4 f6g7 h8g8 d1e2 d8e7 c1h6 f7f6 c3d4 c6d4 e2e7 e8e7 f3d4 c5d4 b1c3 c8f5 c3d5 e7e6 d5c7 e6d6 c7a8 d4b2 a1d1 d6c6 e1g1 g8a8 h6f4 b2e5
+position g018_p40 e2e4 e7e5 g1f3 g8f6 f3e5 d7d6 e5f3 f6e4 c2c4 f8e7 f1e2 e8g8 e1g1 b8c6 d2d4 e7f6 b1c3 e4c3 b2c3 c8f5 h2h3 a8c8 g2g4 f5e4 c1f4 f8e8 f1e1 h7h6 e2f1 e4g6 d1b3 e8e4 f4g3 c6a5 b3a3 c7c5 e1e4 g6e4 f3h2 c5d4
+position g003_p80 e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 d2d3 f8c5 b1c3 d7d6 e1g1 c6a5 c4b3 a5b3 a2b3 a7a5 c1g5 h7h6 g5f6 d8f6 c3d5 f6d8 b3b4 c7c6 b4c5 c6d5 e4d5 e8g8 c2c4 f7f6 d3d4 c8g4 c5c6 e5e4 h2h3 e4f3 h3g4 f3g2 g1g2 a8c8 c6b7 c8c4 g4g5 f6g5 a1c1 d8c7 c1c4 c7c4 d1f3 c4b5 f3e4 b5b7 e4e6 g8h7 e6e4 h7h8 e4e6 h8h7 e6e4 h7h8 f1b1 b7f7 b1f1 f7f4 e4f4 f8f4 f1a1 f4g4 g2f3 g4f4 f3e3 f4f8 a1a5 h6h5 a5a6 h5h4 a6d6 h8h7 d6c6 f8f5
+position g008_p42 e2e4 e7e5 g1f3 b8c6 f1b5 g8f6 e1g1 f6e4 d2d4 e5d4 f1e1 d7d5 f3d4 d8f6 b1c3 f8e7 d4c6 b7c6 c3d5 f6f2 g1h1 c8g4 c1g5 g4d1 b5c6 e8f8 g5e7 f8g8 a1d1 f2c2 c6a8 e4f2 h1g1 f2d1 e7h4 g7g5 d5c3 d1c3 e1e5 g5h4 a8d5 c2d1
+position g013_p65 e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f1c4 f8c5 c2c3 g8f6 e4e5 d7d5 e5f6 d5c4 f6g7 h8g8 d1e2 d8e7 c1h6 f7f6 c3d4 c6d4 e2e7 e8e7 f3d4 c5d4 b1c3 c8f5 c3d5 e7e6 d5c7 e6d6 c7a8 d4b2 a1d1 d6c6 e1g1 g8a8 h6f4 b2e5 f4e5 f6e5 f1e1 b7b5 e1e5 f5c2 e5e6 c6c7 e6e7 c7b6 d1d6 b6c5 e7d7 a8e8 d6d5 c5b4 h2h4 a7a6 d7d8 c2e4 d5d6 e8g8 d8g8 a6a5 g8c8
+position g018_p58 e2e4 e7e5 g1f3 g8f6 f3e5 d7d6 e5f3 f6e4 c2c4 f8e7 f1e2 e8g8 e1g1 b8c6 d2d4 e7f6 b1c3 e4c3 b2c3 c8f5 h2h3 a8c8 g2g4 f5e4 c1f4 f8e8 f1e1 h7h6 e2f1 e4g6 d1b3 e8e4 f4g3 c6a5 b3a3 c7c5 e1e4 g6e4 f3h2 c5d4 c3d4 a5c4 a3b3 c4d2 b3a4 a7a5 f1g2 e4g2 g1g2 c8c4 a4c4 d2c4 h2f3 d8e8 a1c1 e8c6 g2g1 c6f3

@@ -1,0 +1,83 @@
+STATIC EVALUATION / THE EVAL VIEW (eval_view.h, eval_view.c)
+
+WHAT IT SHOWS
+The handwritten engine scores every position its search stops at with piece_table_eval
+(piece_tables.c, PeSTO tapered piece-square tables; never edited here). lab_eval_draw
+explains that one function for one position in ten seconds (LAB_EVAL_SECONDS); past the
+end it holds the finished picture, which carries every number shown on the way.
+     0.0  POSITION       the squares, then the pieces, appear
+     1.0  SQUARE TABLES  one group per piece type and side on the board (pawns, knights,
+                         bishops, rooks, queens, king; White before Black), sharing 1.0-6.4 s.
+                         The board lights with that group's table: a light under every square,
+                         its size the bonus at this position's game phase, green where it helps
+                         White, orange where it helps Black. Black's table is White's mirrored;
+                         between the two the lights fold into the middle line and out again.
+                         Each piece of the group shows base + square bonus (e.g. 477-12), then
+                         its middlegame value (top, gold) and endgame value (bottom, cyan),
+                         which fly into the per-side sums; knights, bishops, rooks and queens
+                         fill the phase meter (1, 1, 2, 4). The box under the sums narrates the
+                         group: "2 x 337 + 29 = 703".
+     6.7  SUMS           White minus Black, middlegame and endgame; in the wide layout each
+                         total also splits as its rows do: material (base values) + squares
+                         (bonuses), e.g. 3957 - 67
+     7.4  PHASE + TAPER  the meter (24 = every piece on; capped at 24, the cells past the
+                         cap in red) becomes the two weights, phase and 24 - phase; the blend
+                         (mg x phase + eg x (24 - phase)) / 24 is written out, each number
+                         flying in from where it was made
+     8.7  SCORE          the White-relative result, in centipawns, on a -10..+10 pawn bar
+                         (square-root scale); each piece keeps its own square's light
+A line under the title says what each stage does; the five stages are tabs at the top right.
+Every number drawn is the engine's own: its base values, table entries and phase increments,
+sums of them in the order shown, and piece_table_eval's intermediate terms. The lights are
+colour only (no number is drawn from the blend of a single square, which the engine never
+computes). Colours follow the tree: score green + / orange -, the PV gold, the show's mint
+and ink on dark green-black. Pieces are pieces.c's art (the secondary board's), painted once
+into a texture at integer scales and drawn 1:1.
+
+LAYOUTS
+The view takes any area from about 640 x 480, drawn at a scale of one of two designs and
+centred in it:
+    wide  (areas 1.42:1 and wider; designed at 1600 x 1030, the primary's tree view)
+          board left (104 px squares), one column right: sums, narration/sums, phase,
+          taper, score; the legend under the board
+    boxy  (narrower; designed at 1024 x 768, the secondary's canvas; 1600 x 1200, the whole
+          primary canvas, is this at 1.56x) board left, sums right, phase / taper / score in
+          a band along the bottom
+Squares under 88 px put the two values in opposite corners so the piece keeps its size.
+
+API AND COST
+    lab_eval_compute(board, &breakdown)     exact terms of piece_table_eval for an ASCII board
+    lab_eval_draw(board, &breakdown, t, area, body_font, code_font, title)
+    lab_eval_release()                      before CloseWindow (frees the two GPU resources)
+t is seconds into the animation (clamped to 0..10). Fonts are the show's (48 px atlases);
+the score's digits come from a 112 px copy of the code font loaded on the first draw
+(visual_lab/assets/fonts/JetBrainsMono-Regular.ttf, else the caller's code font). The
+sprites are one 1024 x 512 texture, made on the first draw. A frame is one display list,
+flushed in order: shapes, lights, sprites, plates, text by font, then the numbers in flight:
+about eight GPU draws whatever the position. lab_eval_draw takes about 0.15 ms of CPU on the
+development Mac (0.1 ms at 1024 x 768) and allocates nothing.
+
+USING IT
+Compute the breakdown once per position, draw every frame, release before CloseWindow:
+    LabEvalBreakdown b; lab_eval_compute(board, &b);            when the position changes
+    lab_eval_draw(board, &b, seconds_since_start, area, body, code, title);
+    lab_eval_release();                                         at shutdown
+The view owns its area (it paints its background), changes no global drawing state, and
+works inside a render target or a region (BeginScissorMode is not used). The primary would
+pass its tree view, (Rectangle){0, SCENE_Y, CW, SH} with font and mono; the secondary its
+canvas, (Rectangle){0, 0, CW, CH} with body and code. Boards are presentation.h's (a1 = 0).
+The Pi 3B+ builds the secondary from its own folder (tools/sync_rpi3b.py): once the
+secondary calls the view, that folder also needs eval_view.c/.h, piece_tables.c/.h and the
+headers piece_tables.h includes (chess.h, search.h), and its Makefile the two sources.
+
+CHECKS (from demo_phase2_RPI5)
+    make check_eval     lab_eval_compute against piece_table_eval: 200,000 random boards of
+                        every density (most with the phase past 24) and every position of
+                        3,000 random legal games played with chess.c (about 1.08 M positions,
+                        thousands of promotions); also the breakdown's own sums and taper
+    make eval_preview   build/eval_preview: PNG frames and a contact sheet per position and
+                        size (hidden window, saved opaque as a display shows them); ARGS="--times
+                        0:10:0.5 --sizes 1600x1030 --only middlegame --sheet-only --bench 300
+                        --area 0,96,1600,1030" (tests/eval_view_preview.c). The live_leaf preset
+                        is the final position of the engine's own depth-10 line in a saved live
+                        session: its static evaluation, +6, equals that search's root score.

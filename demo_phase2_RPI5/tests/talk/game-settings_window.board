@@ -1,0 +1,18 @@
+# The boards for game-settings_window.talk (lane game-settings; CONTRACT.md 10.8): pty_board with its
+# simulated chessboard. The talk sets the game up with the GAME window's buttons (a 10-minute clock, 3 s
+# a move, the next bot by its arrow) and starts it with START; the visitor plays e2-e4 with GO and makes
+# the bot's reply for it; NEW GAME ends the game and BACK TO GAME takes it up again.
+send start
+expect "visitor's game is ready" 60
+expect "Play: game setup, .*options white 10 min 3 s, .*bot pc_tb_MVV_LVA_TT_ID_PV_SEE" 40
+expect "Play: game your_turn, moves 0" 20
+send move e2e4
+expect "Play: game your_turn, moves 0, .*GO move" 20
+send press go
+expect "Play: you play e2e4" 10
+expect "Play: the bot plays (\S+)" 30
+send move \1
+expect "Play: game your_turn, moves 2" 30
+expect "Play: game setup, moves 0" 20
+expect "Play: the game is back: 2 moves, put_back" 20
+expect "Play: game your_turn, moves 2" 20

@@ -1,0 +1,72 @@
+# The visitor's game inside the talk (lane game-run; game.md 2.2, 4.4): the Pi 3B+ project's own second
+# display on a loopback port, and the chessboard stand-in played by game_e2e4.board, which follows the
+# "game log" lines below. Each slide change gives the second display's pictures of the player's view
+# (shots/second_NNN_<slide>_player_t*.png): set-up, the move waiting for GO, the bot thinking with its
+# numbers, the bot's move to make, the position after it; ONE MOMENT on input_live (no slide takes the
+# second CRT by itself: only the presenter's T does); the swapped king and queen that start no game, and
+# the foreign tag that is refused.
+# One picture of the main CRT while the bot thinks (game_e2e4_main_thinking.png).
+# The log has "Play: you play e2e4" and "Play: the bot plays"; "held 2" on input_live, "held 0" after,
+# and "held 0" with GO playing in AUTO.
+#! pair
+#! board game_e2e4.board
+#! env LAB_SECOND_SHOT_TIMES=0.5,2.5
+#! seconds 150
+game think 5
+wait 5
+slide sys_overview
+wait 1
+game log
+wait 2
+slide engine_speed
+wait 1
+game log
+wait 2
+slide rfid_smith
+wait 2
+# the main CRT while the bot thinks: the header's GAME button has its dot (a game is on)
+shot game_e2e4_main_thinking.png
+wait 3
+slide engine_vectors
+wait 3
+game log
+wait 3
+slide engine_speed
+wait 3
+# the live input board slide borrows the board; the second CRT keeps the visitor's view (ONE MOMENT)
+slide input_live
+wait 1
+expect second=player
+wait 1
+game log
+wait 3
+game log
+next
+wait 1.5
+game log
+# AUTO: the board stays the visitor's on input_live
+auto on
+slide input_live
+wait 1.5
+game log
+wait 1
+game log
+wait 8
+auto off
+slide sys_overview
+wait 1
+# a new set-up: the swapped king and queen, then the foreign tag
+game new
+wait 0.5
+game log
+wait 6.5
+slide engine_speed
+wait 1
+game log
+wait 5
+slide rfid_smith
+wait 1
+game log
+wait 1
+log
+quit

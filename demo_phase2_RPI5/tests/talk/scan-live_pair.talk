@@ -1,0 +1,35 @@
+# The live chessboard on Board Scan and the first full-system view (lane scan-live; the user, 2026-12-07:
+# "the board shown, should be the live board"), in a pair with the Pi 3B+ project's own second display and
+# the chessboard stand-in (scan-live_pair.board: e2-e4, d7-d5, the b1 knight off). The title and
+# sys_overview pictures show that position on the 3D board. On ctrl_scan the presenter's T gives the second
+# CRT the slide's own view, and the slide is paused 4 s in, where the second display sits exactly on the
+# main CRT's time: its scan view (shots/second_NNN_ctrl_scan_timeline_t2.5.png) must show the same squares
+# read and the same four chains' squares as the main CRT's table (scan-live_scan_t4.png).
+#! pair
+#! board scan-live_pair.board
+#! env LAB_SECOND_SHOT_TIMES=2.5
+#! seconds 90
+wait 5
+slide title
+wait 2
+shot scan-live_title.png
+slide sys_overview
+wait 6
+shot scan-live_overview.png
+slide ctrl_scan
+expect slide=ctrl_scan
+key T
+frames 2
+expect second=slide
+wait 0.5
+pause
+seek 4
+frames 3
+shot scan-live_scan_t4.png
+wait 3
+seek 12
+frames 3
+shot scan-live_scan_t12.png
+key T
+frames 2
+quit

@@ -1,0 +1,79 @@
+# The boards for bots-depth_fixed.talk (lane bots-depth): control_board_fw's pty_board with its simulated
+# chessboard, its dial ("turn N") and the dial's push ("press dial"). The visitor sets the game up with the
+# input board alone. The default bot, pc_tb_killer_TT_ID_PV_SEE, is at 16 plies; the talk script clicks its
+# time to 3 s in the GAME window (3 s on: the click lands), then the dial turns it to 1 s. Then pc_tb_MVV_LVA,
+# a fixed-depth bot: no time limit, its 1 s greyed and unused; its depth from its default 6 to 8 (the old
+# cap gave it 5 at 1 s; the old watchdog ended its search at 1 + 5 s). The talk script clicks its greyed 20
+# in the GAME window: its time stays 1 s ("no time limit (1 s kept)"). The push passes over its greyed time.
+# GO; the visitor plays e2-e4; the bot searches depth 8 (about 10 s on this Mac); 2 s in, the pieces go back
+# to the start position and GO is the visitor's NEW GAME: the search is stopped mid-way, set-up again. GO,
+# e2-e4 again: this time the search runs to its move, past the old watchdog's 1 + 5 s, at depth 8 of 8, and
+# its move is made for it.
+# (A press is held 150 ms: two presses of one button are half a second apart.)
+send start
+expect "visitor's game is ready" 60
+expect "Play: game setup, .*title \"PRESS GO\"" 30
+wait 2
+send press dial
+expect "Play: set-up: depth 16 \(EST\. \d+\)" 10
+wait 2
+send press dial
+expect "Play: set-up: colour white" 10
+wait 0.5
+send press dial
+expect "Play: set-up: clock 30 min" 10
+wait 0.5
+send press dial
+expect "Play: set-up: bot time 3 s" 10
+wait 0.5
+send turn -1
+expect "Play: set-up: bot time 1 s \(EST\. \d+\)" 10
+wait 2
+send press dial
+expect "Play: set-up: bot pc_tb_killer_TT_ID_PV_SEE" 10
+wait 0.5
+send turn 5
+expect "Play: set-up: bot pc_tb_MVV_LVA \(EST\. \d+\)" 10
+wait 3
+send press dial
+expect "Play: set-up: depth 6 \(EST\. \d+\)" 10
+send turn 2
+expect "Play: set-up: depth 8 \(EST\. \d+\)" 10
+wait 3
+send press dial
+expect "Play: set-up: colour white" 10
+wait 0.5
+send press dial
+expect "Play: set-up: clock 30 min" 10
+wait 0.5
+send press dial
+expect "Play: set-up: bot pc_tb_MVV_LVA \(EST\. \d+\)" 10
+expect "Play: game setup, .*set-up row bot, options white 30 min no time limit \(1 s kept\) depth 8 est" 10
+wait 2
+send press go
+expect "Play: GO starts a game" 10
+wait 0.5
+send move e2e4
+expect "Play: game your_turn, .*GO move" 20
+send press go
+expect "Play: you play e2e4" 10
+expect "Play: game bot_thinking, .*options white 30 min no time limit \(1 s kept\) depth 8 est \d+, .*bot pc_tb_MVV_LVA depth \d+ of 8" 20
+wait 2
+send start
+wait 1
+send press go
+expect "Play: GO ends the game: set-up" 10
+expect "Play: game setup," 20
+wait 2
+send press go
+expect "Play: GO starts a game" 10
+wait 0.5
+send move e2e4
+expect "Play: game your_turn, .*GO move" 20
+send press go
+expect "Play: you play e2e4" 10
+expect "Play: game bot_thinking, .*options white 30 min no time limit \(1 s kept\) depth 8 est \d+, .*bot pc_tb_MVV_LVA depth \d+ of 8" 20
+expect "Play: the bot plays \S+" 120
+expect "Play: game bot_move, moves 2, last (\S+),.*bot pc_tb_MVV_LVA depth 8 of 8" 20
+send move \1
+expect "Play: game your_turn, moves 2" 20

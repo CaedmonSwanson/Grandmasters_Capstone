@@ -1,0 +1,60 @@
+# The PCB window by hand (pcb.md T5; lane pcb-window): B on the control board slide opens it on that
+# board; real clicks on a layer chip (L1), on copper (its net lights, pictured), on the SCHEMATICS tab
+# and its third sheet's row, on the BOM tab and its fifth line; Enter marks that line's parts on the
+# copper (pictured), after a click on the line's SHEET row has opened its sheet (MCU-Setup, the sixth);
+# a click on SOURCE CODE takes the shared slot from it, B takes it back, Esc closes.
+#! seconds 90
+slide ctrl_board
+wait 1
+key B
+frames 3
+expect tool.pcb=1
+expect pcb.board=chessboard
+click 361 326
+frames 2
+expect pcb.layer=1
+click 520 600
+wait 0.4
+shot pcb_click_net.png
+log
+click 307 270
+frames 2
+expect pcb.tab=schematics
+click 216 462
+frames 2
+expect pcb.sheet=3
+wait 0.4
+shot pcb_click_sheet3.png
+click 480 270
+frames 2
+expect pcb.tab=bom
+click 500 500
+frames 2
+expect pcb.line=5
+shot pcb_click_bom_line5.png
+click 1300 539
+frames 2
+expect pcb.tab=schematics
+expect pcb.sheet=6
+click 480 270
+frames 2
+expect pcb.tab=bom
+expect pcb.line=5
+key ENTER
+wait 0.4
+expect pcb.marked=1
+expect pcb.tab=board
+shot pcb_marked.png
+click @code
+frames 2
+expect tool.pcb=0
+expect tool.code=1
+key B
+frames 2
+expect tool.code=0
+expect tool.pcb=1
+key ESC
+frames 2
+expect tool.pcb=0
+log
+quit

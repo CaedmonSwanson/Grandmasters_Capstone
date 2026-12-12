@@ -1,0 +1,98 @@
+# The visitor sets the game up with the input board alone (lane bots-dial): the dial turns the lit
+# setting, its PUSH lights the next, the left-hand button (S400) the one before, GO starts the game.
+# Played by bots-dial_setup.board on pty_board's chessboard, dial and push, with the Pi 3B+ project's
+# own second display on a loopback port. A slide change every 2-3 s gives the second display's
+# pictures of the set-up as it goes (shots/second_NNN_<slide>_player_t0.5.png): the bot plate with
+# its Elo estimate, the depth row lit, no time limit (lane bots-depth); then the game against
+# pc_tb_MVV_LVA_q at depth 3.
+# The main CRT's GAME window is open over the slides: bots-dial_gw_setup.png during the set-up,
+# bots-dial_gw_game.png in the game. The log has every "Play: set-up:" change with its estimate,
+# "Play: GO starts a game", "Play: you play e2e4" and "d2d4", and the bot's depth 3 of 3.
+#! pair
+#! board bots-dial_setup.board
+#! env LAB_SECOND_SHOT_TIMES=0.5
+#! seconds 100
+tool game open
+wait 3
+game log
+slide sys_overview
+wait 2
+game log
+slide engine_speed
+wait 2
+game log
+slide rfid_smith
+wait 2
+game log
+slide engine_vectors
+wait 2
+game log
+slide sys_overview
+wait 2
+game log
+slide engine_speed
+wait 2
+game log
+slide rfid_smith
+shot bots-dial_gw_setup.png
+wait 2
+game log
+slide engine_vectors
+wait 2
+game log
+slide sys_overview
+wait 2
+game log
+slide engine_speed
+wait 2
+game log
+slide rfid_smith
+wait 2
+game log
+slide engine_vectors
+wait 2
+game log
+slide sys_overview
+wait 2
+game log
+slide engine_speed
+wait 2
+game log
+slide rfid_smith
+wait 2
+game log
+slide engine_vectors
+wait 2
+game log
+slide sys_overview
+wait 2
+game log
+slide engine_speed
+wait 2
+game log
+slide rfid_smith
+wait 2
+game log
+slide engine_vectors
+wait 2
+game log
+slide sys_overview
+shot bots-dial_gw_game.png
+wait 2
+game log
+slide engine_speed
+wait 2
+game log
+slide rfid_smith
+wait 2
+game log
+slide engine_vectors
+wait 2
+game log
+slide sys_overview
+wait 2
+game log
+slide engine_speed
+wait 2
+game log
+quit

@@ -1,0 +1,8 @@
+# The chessboard for takeover-toggle_game.talk (lane takeover-toggle; CONTRACT.md 10.8): control_board_fw's
+# pty_board with its simulated chessboard, every piece on its real tag (R17). It sets up the start position and
+# presses GO, so a visitor's game is on (White to move, the clock running) before the presenter's override.
+send start
+expect "visitor's game is ready" 60
+expect "Play: game setup, .*title \"PRESS GO\"" 30
+send press go
+expect "Play: GO starts a game" 10

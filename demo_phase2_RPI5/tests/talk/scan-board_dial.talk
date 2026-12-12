@@ -1,0 +1,21 @@
+# The input board's 3D dial on input_live turns the way the real dial turns (lane scan-board, the team's
+# round 1: "Dial rotates backwards on slide 9"). The input board's stand-in (tools/board_sim.py) turns the
+# dial 3 detents clockwise (+3: the firmware counts a clockwise detent up, control_board_fw ctl_logic.h),
+# then 2 back (-2). With system.sensor_dial_cw = 1 the pointer, seen from above, turns clockwise by 45
+# degrees from where it started, then back by 30. The wheel zooms in (and holds the slide's camera) so the
+# pointer, a 2.7 mm line on S500 at about x 290-380, y 700-800, can be seen. The shots are for the eye; the
+# script checks the slide.
+#! sim wait 2.5; turn 3; wait 3; turn -2; wait 90
+#! seconds 60
+slide input_live
+expect slide=input_live
+wait 0.5
+wheel 4 492 690
+wait 1.2
+shot dial_before.png
+wait 3
+shot dial_turned_cw3.png
+wait 3
+shot dial_back_ccw2.png
+expect slide=input_live
+quit

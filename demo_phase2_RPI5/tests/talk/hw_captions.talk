@@ -1,0 +1,49 @@
+# The caption pieces of the hardware window slides check themselves (lane hw-captions; deck_hw.md 2.4):
+# with LAB_TALK_CAPTION_CHECK=1 every TITLE, STRIP, CALLOUT and CARD notes its rectangle as it is drawn,
+# and a piece outside x 0-1600 / y 104-1118 (the TITLE apart), two pieces that overlap in one picture,
+# or a text under 22 px ends the run with status 4. This run plays the three RFID and scan slides of
+# the lane to their held frames (rfid_reply is switched off in the talk, so the deck here is every row)
+# and saves each one (rfid_board and rfid_field loop since the user's round 2: their last frames): rfid_board
+# (a card, then the reader and antenna call-outs as the board comes to rest), rfid_field (the card that says the field is a model), rfid_reply (an example read) and
+# ctrl_scan (the slowed sweep's line, then how a move is found). A short wait after each change lets
+# the dissolve from the slide before settle. Pictures go to $LAB_TALK_CAPTURE.
+#! env LAB_TALK_DECK_ALL=1
+#! env LAB_TALK_CAPTION_CHECK=1
+#! seconds 150
+slide rfid_board
+expect slide=rfid_board
+wait 0.4
+seek 1.5
+frames 3
+shot hw_rfid_board_t001.5.png
+seek 23.9
+frames 3
+shot hw_rfid_board_end.png
+expect play=paused
+slide rfid_field
+expect slide=rfid_field
+wait 0.4
+seek 1.5
+frames 3
+shot hw_rfid_field_t001.5.png
+seek 6.95
+frames 3
+shot hw_rfid_field_end.png
+expect play=paused
+slide rfid_reply
+expect slide=rfid_reply
+wait 0.4
+until held
+shot hw_rfid_reply_held.png
+expect play=held
+slide ctrl_scan
+expect slide=ctrl_scan
+wait 0.4
+seek 1
+frames 3
+shot hw_ctrl_scan_t001.png
+seek 12.45
+frames 3
+shot hw_ctrl_scan_end.png
+expect play=paused
+quit

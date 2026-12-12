@@ -1,0 +1,60 @@
+# The tree, RFID and SCAN window slides (lane loop-b): each one at the middle of its motion and
+# held at its end, every picture saved for review (in $LAB_TALK_CAPTURE). A seek pauses the
+# slide at that clock; "until held" plays it on from there to its hold. Every one of these slides
+# ends in a hold, so after it the state line must say play=held; rfid_board and rfid_field loop (the
+# user's round 2), so they are seen at their last frame and must still run after it. With the stored search
+# (make talk_session) tree_real plays REPLAY's passes 1 to 5 and then holds on the whole search,
+# every ply fitted to the picture with the root near the bottom (config/talk.conf's
+# tree_real.fit_whole); with the recorded fixture it plays the fixture's flight from 2 s to 15 s.
+# Both end held. After each slide change a short wait lets the dissolve from the slide before
+# (0.25 s) and the strip's tick (0.2 s) settle, so no picture holds part of the last slide.
+slide rfid_board
+expect slide=rfid_board
+wait 0.4
+seek 4.95
+frames 3
+shot rfid_board_mid.png
+seek 23.9
+frames 3
+shot rfid_board_end.png
+resume
+wait 1
+expect play=run
+slide rfid_field
+expect slide=rfid_field
+wait 0.4
+seek 4
+frames 3
+shot rfid_field_t004.png
+seek 7.5
+frames 3
+shot rfid_field_mid.png
+seek 6.95
+frames 3
+shot rfid_field_end.png
+resume
+wait 1
+expect play=run
+slide ctrl_scan
+expect slide=ctrl_scan
+wait 0.4
+seek 9
+frames 3
+shot ctrl_scan_mid.png
+until held
+shot ctrl_scan_held.png
+expect play=held
+slide tree_real
+expect slide=tree_real
+wait 0.4
+seek 5
+frames 3
+shot tree_real_t005.png
+seek 5.25
+frames 3
+shot tree_real_mid.png
+until held
+shot tree_real_held.png
+expect play=held
+log
+quit

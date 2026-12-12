@@ -1,0 +1,47 @@
+# The four board slides' captions (lane hw-boards; deck_hw.md 2.8 to 2.10 and 2.4) with the input
+# board's stand-in live (tools/board_sim.py, CONTRACT.md 10.8): it turns the dial, clicks SW400 and
+# SW900 and turns back, so input_live shows LIVE in its status strip with the scene's own event tags.
+# LAB_TALK_CAPTION_CHECK=1: every TITLE, STRIP, CALLOUT and CARD checks itself as it is drawn (inside
+# x 0-1600 / y 104-1118, the TITLE apart; no two pieces of one picture overlap; no text under 22 px)
+# and a failure ends the run with status 4. Each slide is seen with its call-outs in and at its end;
+# input_live with its three call-outs (2.6 s) and after they have gone (8 s). A short wait after each
+# change lets the dissolve from the slide before settle. Pictures go to $LAB_TALK_CAPTURE.
+#! sim turn 3; wait 0.5; click S400; wait 0.4; click S900; wait 1.5; turn -2; wait 90
+#! env LAB_TALK_CAPTION_CHECK=1
+#! seconds 150
+slide input_live
+expect slide=input_live
+wait 3
+shot hw_input_live_live_t002.6.png
+seek 8
+frames 3
+shot hw_input_live_live.png
+slide ctrl_board
+expect slide=ctrl_board
+wait 0.4
+seek 4.4
+frames 3
+shot hw_ctrl_board_t004.4.png
+seek 20
+frames 3
+shot hw_ctrl_board_sweep.png
+expect play=paused
+slide power_board
+expect slide=power_board
+wait 0.4
+seek 4.6
+frames 3
+shot hw_power_board_t004.6.png
+until held
+shot hw_power_board_held.png
+expect play=held
+slide vga_adapter
+expect slide=vga_adapter
+wait 0.4
+seek 2.6
+frames 3
+shot hw_vga_adapter_t002.6.png
+seek 12
+frames 3
+shot hw_vga_adapter_t012.png
+quit

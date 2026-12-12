@@ -1,0 +1,590 @@
+SEARCH GEOMETRY / LIVE AND RECORDED DATA
+
+LAYOUT
+Each node owns a rectangular territory. Live children divide that territory
+into a regular two-dimensional grid, with small insets between neighboring
+subtrees. Rows and columns follow stable SAN order. This avoids alternating
+thin horizontal and vertical fans, and distributes magnification across both
+axes. Recorded mode retains its longer-dimension partitions.
+Descendants remain inside their parents' territory. Raw z is actual chess ply
+times 192 in live mode, or 160 in recorded mode. Live rendering additionally
+compresses depth relative to the camera rail by 0.55 ^ logical camera ply.
+This changes displayed spacing, not chess depth; separate iterations never
+become invented extra plies. Recorded rendering has no depth compression.
+
+Live sibling order is stable SAN order with equal territory shares. That makes
+a legal move path comparable between completed iterations even when engine
+move ordering changes. Recorded mode retains its subtree-size weighting.
+The gold preferred line, move labels and depth ruler connect the local view
+to the whole tree. Outlined rectangles are territory boundaries, not edges.
+Scored branches use White-relative centipawns: green for positive scores,
+yellow-green near zero and orange for negative scores. The sign does not flip
+with ply. Recorded pruned branches are red; gray means no recorded score,
+including the 40000 unknown sentinel. The current PV stays gold, and blue
+markers identify recorded transposition-table hits.
+
+Camera magnification expands a narrow subtree for inspection. One ordinary
+forward ply takes two seconds; PV reroutes travel two plies per second. There
+is no per-edge stop/start easing, density-dependent position, or separate
+arrival reframe. Logical ply advances uniformly within each leg; rendered motion
+also includes the continuous depth compression and XY magnification.
+The automatic camera faces straight forward along +Z. XY panning follows the
+current logical PV point, while the eye trails that point only in Z by 2.1
+plies. Both eye and target receive the same vertical lift: tan(10 degrees)
+times the raw 2.1-ply distance, scaled by the depth compression. The actual
+gold destination sits below screen center. Lateral branch changes translate
+the view without automatically rotating it sideways. At a shared-node handoff,
+camera position and target agree between paths. A small ring labels the next
+actual PV node.
+XY framing advances through ancestor territories at 0.35 times logical camera
+ply. Width and height interpolate geometrically between adjacent territories;
+the scale factors are 468 / width and 312 / height, 1.3 times the previous
+framing scale. Zoom starts immediately and continues at later depths. The
+50-degree vertical field of view stays fixed. Neither node counts nor future
+uploads change the camera path.
+
+Sparse recordings may select a richer real ancestor for detail labels; this
+cannot alter camera motion. Distant geometry comes from available completed
+iterations, up to five ahead (depth 6 at startup). A persistent background holds
+the union of real retained paths through that preview depth, so a newer bounded
+recording cannot erase a subtree captured earlier. Complete move paths are
+deduplicated, with canonical parent endpoints; transpositions stay separate.
+Only newly added paths fade in. Context colors retain the first completed
+record for each path: its White-relative score, recorded prune or unknown
+status. These are historical records, not verdicts from the current iteration.
+The gold PV belongs to the current iteration. No descendants are manufactured.
+A longer fog distance keeps far detail visible.
+
+Every retained recorded prune endpoint receives a red GPU point, including
+the persistent context and fading older iterations. Prune points have no
+local marker-count limit; they still obey depth reveal, fog and layer opacity.
+Blue TT markers remain limited to 128 visible local markers, drawn from up to
+4,096 detail nodes. Move labels have a separate 28-label screen-space budget.
+
+Outgoing colored iteration geometry remains fully visible for one traveled
+ply after its handoff, then fades smoothly over the next traveled ply. Focused
+families, territory outlines and detail groups receive the same one-ply hold
+and one-ply fade when focus moves past them, including during backtracking.
+Incoming focus families fade in before becoming current. Retained colors are
+historical completed records, not new verdicts at the current depth. Opacity
+depends on route distance rather than wall time or frame history, so pausing
+and reverse seeking preserve the same appearance.
+
+LIVE SEARCH (default)
+The worker runs pc_tb_killer_TT_ID_PV_SEE as White, up to depth 10 with a default
+40-second search budget. Playback begins after depth 6 is ready, or the lower
+configured maximum; if the search/position ends sooner, its last completed
+depth is usable. Further depths are admitted only when ready. At the playback
+endpoint, an unavailable next depth ends search at the admitted result rather
+than holding the animation. An explicit seek past search requests the latest
+completed result after startup. Stockfish receives a 500 ms budget for the real
+reply, which is still required before presenting the completed board. The parent
+watchdog allows ten additional wall seconds before using the last complete
+iteration. Incomplete results never become played moves or snapshots.
+The handwritten algorithms are unchanged; instrumentation and process lifetime
+management live outside those sources.
+
+Completed iterations publish immutable node files and atomic metadata. Each
+file holds an even sample of that iteration's search in up to 500,000 (Pi 5) or
+1,000,000 (Mac) geometry records (the worker's buffer, config/quality.conf live.capacity; a file may hold 8,000,000); actual engine
+counters cover the full search. Every expansion of a ply has the same chance to
+be recorded wherever the engine reached it, so on-screen density follows the
+search's own density; deep plies hold similar record counts and shallow plies
+are complete (../live/PROTOCOL.txt, GEOMETRY AND COUNTERS). Quiescence nodes are
+recorded below the leaves that ran quiescence: flags TREE_QS (64), ply deeper
+than the iteration's depth (up to about 23 at depth 8). The sample does not
+manufacture descendants or change the engine.
+Every retained expansion contains all legal siblings or none; equal territory
+partitions therefore do not change because a sibling sample was truncated.
+Recorded searched/skipped/TT statuses are distinct from legal candidates
+retained without an execution record. The latter cannot be claimed as
+evaluated or pruned. The actual PV and its legal board sequence are retained.
+
+live_view.c parses on a background thread, validates file fingerprints, IDs,
+parents, preferred children and limits, then transfers a newly allocated Trace
+to the renderer. Geometry never changes underneath a displayed frame. The GPU
+receives connected parent-child lines for the newly accepted trace. A loading
+status covers the startup gate and any required opponent response. Seeking
+later within the tree clamps to available geometry; it does not wait for an
+unavailable future iteration.
+Sessions and worker logs remain in the printed /tmp/ece453-live-* directory.
+
+CAMERA, ITERATIONS AND SECONDARY BOARD
+Each admitted depth retains two seconds of ordinary exploration: 12 seconds
+through the default depth-6 seed, extending opportunistically to 20 seconds
+through depth 10. A lower configured maximum or a search/terminal position
+ending sooner can shorten that base. A changed PV inserts a real route before
+that depth's ordinary slot:
+    retreat along the old PV to the common ancestor (BACKTRACK)
+    descend along the new PV to the same target ply (NEW PV)
+Each traversed ply takes half a second with no stops at intermediate nodes.
+A ply 5 -> 3 -> 5 transfer adds two seconds.
+Travel extends the tree/timeline rather than compressing a long reroute into a
+fixed two-second jump. Durations grow only when the presenter admits a ready
+deeper iteration while the search phase is still open. Loaded preview geometry
+is separate from this playback horizon. tree_set_replay_limit selects the
+admitted depth; tree_total_duration and tree_clock stop there. The next depth
+boundary remains queryable with tree_iteration_start. A later geometry upload
+cannot reopen or lengthen a finalized turn, and the frozen CRT portal highlights
+the admitted PV.
+
+The secondary board follows old-PV states during retreat and new-PV states
+during descent. Both refer to the same legal position at the common ancestor.
+Its score and cumulative search/TT counters change once when the new completed
+depth is presented, then remain stable while the camera moves. The evaluation
+is that iteration's White-relative root score, not the evaluation of whatever
+later hypothetical PV position happens to be visible.
+TreeClock.base_time retains four virtual units per iteration for these counters
+and the preview-depth reveal. It advances at twice wall-clock speed during the
+two-second ordinary slot and stays frozen throughout both reroute legs. The
+full presentation's base duration is 244.5 seconds for depth 6, or 260.5 seconds
+for depth 10, with the show segments after the flight (259.5 and 275.5 with the
+FLY-BY, tree.show_flyby = 1; 221 and 229 without any segment), plus the unchanged
+half-second-per-ply branch transfers and any startup/opponent-response waiting.
+
+Seeks within search are deterministic views of its currently available cache.
+Seeking beyond an unfinished search asks the worker to finish with its latest
+completed iteration; it never waits for a deeper one after the startup gate.
+Once the own move and opponent reply are final, backward/forward seeking and
+reset use that immutable turn without making further moves or requesting a new
+search. Natural loop completion advances the worker to the next position. A
+terminal game starts fresh on the next loop.
+The full-board scan ends at the actual position after White's move and
+Stockfish's reply; detection highlights the reply. When White ends the game
+without a reply, the terminal own move is used instead. RFID UID/timing data
+remain a separate declared model, even though these chess positions are real.
+
+The secondary keeps pieces.c artwork, make run/bot_fight board colors, left
+scale, bot-side labels and the established search/TT panel. Downloaded 3D chess
+meshes are used only in the primary full-board scene.
+
+RECORDED FIXTURE (--recorded, or --trace FILE)
+This optional depth-eight endgame fixture has 933,053 generated candidates
+across eight completed searches, including skipped candidates. The final
+iteration has 696,483 connected edges; all iterations total 933,045 edges.
+The first two presentation seconds show the recorded iteration buildup, then
+the final PV remains fixed during the 15-second tree scene:
+    Kf5 Kf7 c4 d5 c5 Ra7 Be3 Ra1
+Its source is pc_tb_killer_TT_ID_PV_SEE after ply 90 of:
+    bot_fight/results/run_20261018_013249_55416_1/game_017.moves.tsv
+There are 21 legal root moves and no recording overflow. The source match was
+pc_tb_MVV_LVA_q_TT_ID_PV versus Stockfish2600; this fixture is a later analysis
+of that position, not a running game against the source opponent.
+
+make visual_search regenerates the trace and matching fingerprint-checked
+.context.tsv. The sidecar contains nine legal PV boards, SAN/endpoints, actual
+completed-depth counters, TT capacity and measured engine times. Recording
+runtime is separate from presentation timing. Candidate counts and engine
+counters measure different events. The recorded scan applies only Kf5, not the
+entire hypothetical PV. An optional independent reconstruction helper is:
+    python visual_lab/tools/build_search_context.py [path/to/search_trace.tsv]
+Only that helper requires python-chess; the normal application does not.
+
+THINNING AND EDGE WIDTH (PI 5)
+Near the root the whole tree is in view: at a turn's opening and when a changed
+PV takes the camera back through plies 2 -> 0 -> 2, the far levels cost 15 to
+45 million blended fragments a frame and saturate into one mass. The edge pass
+therefore has settings, named tree.* in config/quality.conf (see ../quality.h);
+with none set it is the original pass, call for call.
+    tree.fragment_budget   fragments the pass may rasterize in a frame
+    tree.alpha_floor       fainter edges and points are not rasterized
+    tree.point_far_px      prune points shrink with distance to this size
+    tree.edge_px           width of every drawn edge
+tree_layout keeps an evenly spaced sample of at most 160 edges per iteration
+and level. Each frame tree_lod_plan projects the sample exactly as the vertex
+shader would, which gives the fragments each level would cost
+(tree.lod_primitive_cost can also charge every edge or prune point that
+reaches the screen, which on the Pi 5 costs about as much as 90 fragments;
+it is switched off). A frame up to
+15 % over the budget is drawn whole (ordinary forward travel); beyond that,
+levels up to two plies beyond the camera stay complete, each farther level may
+take 0.6 of the budget still unspent, and what is left over returns to the
+nearest thinned levels. A level's share is applied in the vertex shader: every edge has a
+fixed rank from its number in the vertex buffer and is drawn while its rank is
+below the share, fading over the last quarter, so edges come and go one at a
+time as the camera moves and a dropped edge reaches no pixel. The plan depends
+only on the camera pose and the uploaded geometry, so pausing, seeking and
+reverse play show the same picture. The frozen CRT portal frame is never
+thinned. The GPU edges use the driver's wide lines where it has them (the Pi's
+does; a forward-compatible macOS context does not and stays at one pixel); the
+family edges and the PV line are camera-facing strips everywhere.
+tree.layer_scale = 2 instead draws the pass into a half-size layer that
+replaces the scene background, which doubles the edges on any driver at the
+price of 2x2 pixel steps. tree.lod_log = 1 prints the plan once a second.
+
+LEVEL OF DETAIL (tree.detail = 1, the default; 0 = the thinning above)
+The edge pass draws what can be seen and resolved in this frame, wherever it is,
+instead of thinning whole levels. The rule is a distance rule in screen space:
+an edge is drawn in full while its move's territory spans at least DETAIL pixels
+on screen at its depth; a smaller territory keeps the share (its size / DETAIL)^2,
+one line per DETAIL x DETAIL pixel cell, brightened by the inverse of that share up
+to GLOW so a dense region keeps its weight. Which edges a share keeps is fixed:
+every node has a keep rank, stratified down the tree (a child's rank is its place
+among its siblings plus its parent's rank, over the number of siblings). A family
+therefore keeps the floor or ceiling of its share, never none by chance; when a
+whole family is smaller than a cell, families are kept evenly among their cousins,
+and so on up the tree, so a far subtree thins like a mip-map and never vanishes in
+patches. The first sibling, the move searched first, is a family's representative.
+The principal variation is never thinned. Edges fade in and out over a band around
+their threshold, so detail grows smoothly while the camera zooms in.
+The tree is cut, level by level, into chunks of 512 edges in depth-first order
+(one compact corner of one level, with its territory box), and chunks into groups
+of 16. A frame culls groups, then chunks, against the view (and skips any whose
+largest territory cannot reach a cell even at the slider's DETAIL); a chunk's edges are
+sorted by a keep key so that what the rule keeps at any distance is a prefix of
+the chunk, and only those prefixes reach the GPU (its binner shades every vertex
+it is given). The vertex shader makes the exact per-edge decision from the
+territory size and rank stored with each vertex (four bytes, a buffer of its own).
+The picture is a pure function of the camera pose, the sliders and the uploaded
+geometry: pausing, seeking and reverse play show the same frame.
+Limit: the plan estimates what the edge pass costs the Pi 5's GPU, from constants
+measured on it (bench_lines): ~86 ns for each edge or prune point on screen, ~2.2 ns
+for each pixel it covers, ~7.3 ns for each edge sent but dropped by the vertex shader;
+a chunk that crosses the edge of the view counts by the share of its box on screen.
+When that exceeds BUDGET short on-screen edges (119 ns each), DETAIL is raised for the
+whole frame (by bisection) until it fits. tree.fragment_budget is not used here.
+The sliders (TREE panel, tree_detail.h; defaults for a run: tree.detail_px,
+tree.detail_reach, tree.detail_budget_k, tree.detail_glow):
+    DETAIL  px       3    smaller: finer, more lines where the tree is dense. Set
+                          for the Pi's 2-pixel lines: with 1-pixel lines (the Mac)
+                          the cell is half as wide, the same coverage.
+    REACH   plies    8    plies ahead of the camera's ply at full DETAIL; each ply
+                          beyond doubles the cell (a quarter of the lines a ply).
+    BUDGET  k edges  65   what a frame may draw, in short on-screen edges at the Pi
+                          5's cost (long edges, prune points and lines sent off screen
+                          count in proportion), before DETAIL rises by itself. 65 is
+                          ~7.7 ms of the Pi's GPU; the Mac's default is 600 (its GPU
+                          is ~26 times faster per edge).
+    GLOW    x        3    how much thinned lines are brightened (1: not at all).
+Quiescence nodes (deeper than their iteration's main search, TREE_Q) are a dimmer
+cool cyan and follow the same rules. The frozen CRT portal frame is never thinned.
+tree.lod_log = 1 prints the plan once a second ("Tree detail ..."): DETAIL used,
+edges kept and submitted, fragments, chunks on screen, the plan's CPU time.
+LAB_TREE_SYNTH=N (measurement only, recorded show) grows the fixture by about N
+children under every node of the second-deepest ply, to test 5-10 M edges.
+GPU buffers of the live tree: replaced geometry's buffers are kept for reuse, at most
+tree.pool_mb MB of them (the smallest deleted first), and made at start-up for a turn
+of tree.pool_warm_k thousand edges (two sets, one drawn and one being uploaded, each
+buffer for its upload part), so no frame of the show waits for one to be made. A
+buffer that is made anyway is logged ("no kept buffer fits ...").
+
+MAX EDGES (tree.detail = 2, the default since 2026-11-16 evening)
+What a frame draws depends on where the camera is, not on the animation clock. The clock's
+depth limits are off (tree.clock_limits, see config/quality.conf): every loaded search depth
+and every ply, quiescence included, is in the frame's layers. Of the lines in view (chunks
+culled against the view by their own boxes, z included, so plies past the last level are
+culled and measured right), all are drawn while they number at most MAX_EDGES. Past that,
+MAX_EDGES lines are drawn, chosen by tree.max_policy:
+
+  1, BY COVERAGE (the default since 2026-11-16 night; tree_coverage.inc). The lines are spread
+  over the screen to light as much of the full picture as they can. Where lines pile onto
+  pixels already lit (the far plies converging ahead of the camera, a subtree seen edge-on, a
+  zoomed-out tree) a sample of them shows the same picture; where they are sparse (sister
+  subtrees beside the camera's line, a few iterations back; the near plies) every one counts.
+  Each frame the plan measures the density of the lines in view on a grid of 64 x 40 screen
+  tiles (line pixels per pixel, from a sample of every chunk's lines) and keeps a line with
+  the share
+      s = min(1, L * len^1.5 / rho)    rho  the density where the line's child end is
+                                             (bilinear between tile centres)
+                                       len  its length on screen (from its child end alone:
+                                             one ply's step there plus two territory sides)
+  by its place in its chunk's keep-rank order (place < s: an evenly spread subset of every
+  family and every corner, exactly the share s of every chunk), fading out over 0.3 of s.
+  L, the level, is set so that the lines kept number MAX_EDGES: every region is drawn to the
+  same density where it has that much and in full where it has less, longer lines first. A
+  kept line stands for those dropped: its opacity a becomes 1 - (1 - a)^g, g = min(4, 1/s).
+  Principal-variation lines are never thinned. Both ends of a line decide from its child
+  end (the parent end reads its child as "the next vertex", a second binding of the vertex
+  buffer), and a dropped line leaves the clip volume at both ends: nothing is rasterized for
+  it. Of each chunk only the prefix its largest share can reach is submitted.
+  The plan: every chunk carries 8 sample lines (the first in its keep order); the plan
+  projects them (and the chunk's box), splats their pixels into the grid (a compact chunk's
+  evenly over its box), uploads log2(L / rho) as a 64 x 40 half-float texture and solves for
+  L from a histogram of the samples. A function of the camera pose, the sliders and the
+  geometry: pausing, seeking and reverse play show the same frame.
+  0, FARTHEST CUT FIRST (the original MAX_EDGES; tree_max_plan, tree_max_vs): lines are cut
+  farthest from the camera first, by the distance to their child end, over a fade band of 10 %
+  of MAX_EDGES; lines past the cut in a submitted chunk are drawn transparent.
+Nothing else removes a line: no DETAIL thinning, no fog cut-off, no alpha floor, no reveal.
+The sliders (DETAIL panel):
+    MAX_EDGES  %   5 (Mac), 2 (Pi 5, not yet measured on it)   of all lines in the frame's
+               layers (the union of every loaded depth, the presented depth's own lines and
+               any fading ones), log scale 0.01-100. The read-out gives the lines drawn of
+               those in view, what MAX_EDGES allows of all loaded, the deepest ply drawn and
+               whether lines are being thinned (policy 1) or where the cut lies (policy 0).
+    FADE       x   0.25   dims lines with distance, never to nothing: the farthest line drawn
+               is 1/(1 + 4 FADE) as bright as the nearest, over this frame's distances (policy
+               1: the child ends in view; policy 0 also counts a child end off screen).
+Prune points follow their line and keep the detail mode's size cap (0.55 of their territory on
+screen; below a pixel kept by rank). tree.max_edges_pct and tree.fade set the defaults for a
+run; tree.detail = 1 brings back DETAIL, REACH, BUDGET and GLOW. Knobs of policy 1, with what
+build/tree_density measured (config/quality.conf): tree.max_length 1.5 (0, 0.5, 1: worse),
+tree.max_glow 4 (1, 2: worse; 8: the same), tree.max_tiles 64 (32: worse; 96: the same,
+slower), tree.max_spread_margin 2 (a chunk spread over more than a tile and a half bounds its
+submission by its samples, two octaves up), tree.max_band 0.3, tree.max_far_plies 0 (thinning
+plies more than N ahead of the camera harder: no better overall, worse seen from the side),
+tree.max_union_skip 0 (leaving the presented depth's own paths out of the union layer: worse).
+Measured (visual_lab/tree3d/tests/TREE_DENSITY.txt: build/tree_density renders 200 camera poses,
+the show's camera at 40 times and orbits, zoom-outs x2..x50, pans and side views, of the Mac's
+depth-10 opening turn, 3.7 M records, 6.1 M lines; luminance similarity on 4x4 blocks against
+every line in view, mean / worst):
+    MAX_EDGES       1 %          2 %          3 %          5 %          10 %         25 %
+    coverage    .893 / .499  .933 / .700  .950 / .762  .968 / .829  .985 / .902  .996 / .967
+    distance    .698 / .040  .759 / .078  .792 / .106      -        .873 / .226  .926 / .311
+At the same MAX_EDGES the coverage policy also costs the Pi 5's GPU slightly less by its
+measured costs (it draws no transparent lines; at 2 %: 17 ms against 19 ms on this 6.1 M-line
+Mac turn, about half that on the Pi's 500,000-record turns), and its picture changes from frame
+to frame hardly more than the full picture does (1.02 times at 2 %, 1.00 from 5 %; the
+distance cut 1.16 and 1.09 at 2 and 10 %). In frames that thin, the shader's rule replayed on
+the CPU keeps 0.98-0.99 of MAX_EDGES on average (0.79 at worst at 1 %, 0.93 at 10 %); lines it
+would keep that were not submitted: 0.0-0.6 %. Per line drawn, 2.5 (25 %) to 9.5 (1 %) lines and
+points are submitted; the rest are dropped by the vertex shader (~7 ns each on the Pi 5). Plan
+0.45 ms mean, 1.8 ms at most (Mac). At 5 % on this Mac the edge pass takes 1.9 ms of GPU (4.9 ms
+p95) and the live show runs at 58 fps.
+
+FREE CAMERA (tree phase; tree_explore.inc)
+The mouse and keys move a manual offset over the animation's camera; the warp (XY stretched
+around the PV point, depth squeezed by 0.55^ply) stays as the animation set it, so zoomed out
+the whole loaded tree (every depth and ply) is one huge, nearly flat picture. After the flight
+the same controls act on the segment on screen: FLY-BY and REPLAY draw with their own camera and
+warp (tree_show_segment_view), which the wheel's pick, the zoom limits, F and W A S D use; FINAL
+(the evaluation, no 3D scene) takes none of them. Each of these pauses the show; resuming eases
+back over three seconds.
+    wheel        zoom toward the tree's point under the pointer: the median depth of the lines
+                 drawn within 24 px of it (the last frame's own lines and rule, tree_pick_last,
+                 as the inspector's), weighted by apparent size (1/depth^2; 4x within 6 px),
+                 at most 4x the target's distance; with no line near, the target's depth. The
+                 target (orbit pivot) then moves along the view to that depth.
+    W A S D      pan (screen up, left, down, right), a view height a second
+    Q/E, -/+,    zoom out / in about the target, x2.5 a second
+    PgDn/PgUp
+    Shift        4x (the wheel: three notches a notch)
+    F            glide (0.8 s) to the whole loaded tree, framed from the present direction
+    Home or B    glide (1.5 s) back to the animation's camera; the show stays paused
+    drag         orbit; Shift+drag pan (main.c, unchanged): both need 5 px of movement, so a
+                 click without movement neither orbits nor pans
+Limits: out to 4x the distance that frames the whole tree, in to 2e-6 of the tree's size (the
+float32 layout stops resolving below that; far from the PV point the picture jitters by about
+1e-3 units at extreme zoom). R stays "restart this turn" and Left/Right keep seeking.
+Clip planes (tree_clip_planes): near and far come from the camera and the warped box of the whole
+loaded tree, for the edge pass's projection, its culling, MAX_EDGES's plan and raylib's own drawing
+(families, PV line, markers). The far plane reaches the box's farthest corner and is never under the
+old 10000; the near plane is .01, or 1/500 of the target's distance when nearer. The animation keeps
+the old planes wherever they held the tree, except that raylib's default far plane (1000) no longer
+cuts the gold PV line in the opening plies. tree.clip_follow = 0 brings back the fixed planes.
+MAX_EDGES at any zoom: its distance histogram is log-binned between the nearest and farthest line
+in view, so it scales with the camera; chunks wholly in view are spread over it with running sums
+(0.1 ms with the whole tree in view; it was 5-8 ms bin by bin).
+LAB_CAMERA_SCRIPT (measurement only: a hidden window takes no keys) runs the same functions from
+a list of steps (pause, loaded N, depth N, seek, segment NAME SECONDS, wait, fps, wheel N X Y,
+key KEYS SECONDS, frame, home, reset, drag, orbit, select KIND, capture PATH, log, rays [N [X Y]],
+quit); tree_explore.inc lists them. "rays" classifies the last frame's GPU lines by the clip w of
+their two ends (both in front of the near plane, the parent or the child end behind it), with the
+pixels they cover, how many run backwards on screen, the plies, a data check (a child not one ply
+below its parent, an end off its ply's z), what a near fade at k times the target's distance would
+leave, and the longest near-plane lines (N < 0: the longest lines in front; X Y: the lines through
+that canvas pixel) with their nodes, raw z, both ends' w and their angle to the depth direction.
+
+LINES THAT RUN BACKWARDS (tree.back_fade = 1; 0 the original)
+The flight's warp magnifies XY up to 10^5 around the PV point and squeezes depth by .55^ply, so
+every family shallower than the camera is a flat disc across the depth axis (at ply 6.8 the ply
+step is 3.3 warped units; a ply-4 family spans hundreds). Looked at from the side with the free
+camera, from an angle, such a disc projects all around its parent: the children nearer the eye than
+the parent land farther from the vanishing point, so on the root's side of the view half the fan
+runs back toward the root and its nearest lines sweep out to the screen's edges ("rays"). Measured
+(2026-11-17, Mac live opening, depth 7 at ply 6.8, leaf selected, the free camera at 122 degrees
+around and 18 up, zoomed out x5): node d5 (ply 4, 21 units away) has 30 children at 6.5-32 units;
+14 of them project 108-170 degrees from the depth direction on screen, out to the left and top
+edges (Qd3 166, Nfd2 170, Kd2 149, b4 147 degrees); Ng1, Na3, Rg1 likewise. Not a data or shader
+fault: 0 of ~380,000 drawn lines had a child off its parent's ply + 1 or an end off its ply's z;
+every program decides both ends of a line from the same values (tree_cov_vs from its child end,
+tree_show_vs from its line number); lines with an end behind the near plane were ~0.3 % of the
+pixels. So a line that runs backwards on screen fades: at its parent end (which reads its child as
+vertexNext) the shader measures the angle between the line and the depth axis on screen at the same
+point (the derivatives of both projections there, so a line whose other end is behind the eye is
+measured by its visible part); past 100 degrees it fades, gone at 125. Its strength follows how
+oblique the view is: none while the view is within 35 degrees of the depth axis (the flight's own
+camera looks straight down it), full from 60. The value reaches the fragments as a flat varying with
+the parent as the provoking vertex (glProvokingVertex around those draws), so both ends of a line
+always share it; the line still costs its pixels, the decision is per line and per frame. The
+coverage program (the flight's MAX_EDGES lines), the segments' program and the CPU-drawn focus
+families follow it; the picks (tree_pick_keep, the inspector's families) use the same rule, so a
+faded line is never hovered. Not in tree.detail 0/1 or tree.max_policy 0 (their lines stay as they
+were); prune points keep their place. Checked: the default show (the flight's camera at 5 times,
+the replay at 3) is pixel-identical with the knob on and off; build/tree_density (200 poses):
+show, zoom-out and pan poses identical, orbit 0.979 -> 0.978 and side 0.968 -> 0.962 block
+similarity at MAX_EDGES 5 % (every line with the fade against every line without: 0.999 mean,
+0.954 at worst, a side view zoomed x21); Mac GPU +0.3 ms in orbit and side poses only.
+
+SHOW SEGMENTS (live game; tree.show_segments = 1, the default)
+After the flight the tree phase goes on with two segments, FINAL and REPLAY (tree_show.inc; the
+FLY-BY between them only with tree.show_flyby = 1, the original: config/quality.conf has 0 since
+2026-11-17, the user's choice), each frame a pure function of the presentation time and the
+installed geometry, so pausing, seeking (also back into the flight) and reverse play show the
+same frames. TREE_SECONDS = the flight (tree_total_duration, unchanged) + 11.5 (+ 15 with the
+FLY-BY) + 2 s for every depth replayed; the timeline bar marks EVAL (and FLY-BY) and REPLAY inside
+the tree phase, and the header names the segment. Without the FLY-BY, FINAL fades out to the
+background over its last 0.4 s and REPLAY fades in from it over its first 0.4 s. The
+search now ends with the flight: the finish request moved from the end of the tree phase to
+the end of the flight (playing past it, or a seek past it), so the admitted depth, and with it
+every segment's timing, is fixed while they play. tree.show_segments = 0 is the flight alone,
+as before; the recorded fixture (--recorded, --trace) keeps its 15-second tree.
+    FINAL 11.5 s   The position the flight ended on: the snapshot's board at the flight's end,
+                   the presented best line's leaf. The engine's static evaluation of it, term by
+                   term (eval_view.h: lab_eval_compute, lab_eval_draw on the whole scene, its
+                   10 s animation; EVAL_VIEW.txt), then 1.5 s on the finished score (it settles
+                   at 9.6 s). Fades in from the background, out to it over the last 0.4 s.
+    FLY-BY  15 s   (tree.show_flyby = 1 only) 0-3 s: a powers-of-ten pull-out from the flight's last frame: the flight's
+                   warp (up to 10^5 of magnification, depth squeezed by .55^ply) relaxes to the
+                   side warp while the camera backs away from the leaf, turns 90 degrees to the
+                   side and aims at the tree's middle. 3-4.3 s: the whole tree side on, root to
+                   the left (the gold best line through it). Then two loops about the depth
+                   axis (the camera rolls around it, so the axis stays across the screen): down
+                   past the root end, forward through the opening plies and the main search's
+                   bulk near the axis, back through the bulk on an outer ring; 12.5-15 s: up
+                   over the root into the replay's first view while the tree dissolves.
+                   The path is a Catmull-Rom curve through keys (tree_show_keys).
+    REPLAY  2 s a depth, every completed depth up to the admitted one. A near top-down view
+                   (the camera above the tree, tilted 28 degrees back over the root; screen up =
+                   deeper): root at the bottom, deeper plies going up. The depth replayed draws
+                   its own lines in the search's order over 1.6 s (a white frontier marks the
+                   newest), then holds 0.4 s; its best line is drawn in gold as the replay reaches
+                   it. Earlier depths stay as their union (the retained context), dimmer; the
+                   paths the previous depth added settle from its brightness to the union's
+                   over 0.3 s (no line drawn twice). The warp's depth scale
+                   fits the depths replayed so far to the picture, so each new depth pushes the
+                   plies below it down. Caption: depth, lines replayed of recorded, nodes
+                   searched through that depth (the engine's counters), best move and score.
+The warp of both 3D segments: 300 warped units across the root territory (the tree 900 x 600
+wide), plies 192 apart: long and slender from the side, with every fan of the opening plies
+open; one world from the fly-by into the replay. The flight's warp magnifies one point and
+squeezes depth, which from the side is a flat sheet.
+Search order: gl_VertexID>>1 numbers a line in its vertex array (an indexed draw passes the
+index), an iteration's lines are stored in node-id order, and the recorder numbers a node's
+children together when it expands the node, in the order it searches them: every family is
+numbered after all families expanded before it. Checked on the Mac's opening session
+(3,689,473 nodes, depths 1-10): every family's ids consecutive, no exception to that order.
+The replay's shader keeps the lines numbered below the depth's progress.
+Lines: the MAX_EDGES slider bounds every segment, as a share of the lines of the flight's last
+frame (every loaded depth's union and the presented depth's own lines). Ceilings keep the Mac
+fluid with the slider at 100 %: tree.flyby_max_edges_pct (5) and tree.replay_max_edges_pct (15;
+the last depths' frames then take 4-7 ms of the Mac's GPU, 30 % took 8-13).
+The fly-by is the MAX_EDGES rule (lines in view, nearest child end first, the cut's fade band,
+FADE) with its own planner: a chunk's lines are spread over the distances its box spans (six of
+its lines tested exactly when it crosses the edge of the view), a histogram of log distance as a
+difference array: 0.05-0.2 ms a frame on the Mac where tree_max_plan, which tests every line of
+a chunk across the view, took 3-9 ms from the side and inside the tree; within a few percent of
+MAX_EDGES there. tree.flyby_window (0.4) of the share is a window of every chunk's list (keep
+order: spread over the chunk) drawn whatever its distance, at 0.4 brightness past the cut, which
+sweeps through the whole list tree.flyby_sweeps (4) times between 1.2 s and 14.2 s: the whole
+tree is always there, and every line pops up, near or far. Measured by simulating the fly-by on
+the CPU (the plan and the shader's rule, 35 frames a second): 98.3 % of the 2.41 M distinct
+move paths drawn at least once at MAX_EDGES 2 % (the Pi 5's default), 99.0 % at 5 %. The near
+and window passes split every chunk's list, so no line is drawn twice; a chunk wholly inside the
+cut is drawn whole by the near pass (one range with its neighbours'), one wholly past it only
+by its window. Up to ~7,000 ranges a frame from far away (one window a chunk in view), in the
+range of the level-of-detail mode's prefixes the Pi 5 ran at 70 fps; tree.flyby_window = 0
+leaves only the nearest lines (whole chunks, few ranges). The replay thins by level:
+the depth replayed gets two thirds of the budget, the union the rest; within each, every level
+keeps at least 4 % of that budget's lines (all of a small level: the root's moves and the first
+replies stay whole, they carry the tree's shape) and the big levels share the rest evenly, each
+chunk the prefix of its keep order (by keep rank in MAX_EDGES builds, keyed 2: an evenly spread subset; the largest territories first in tree.detail = 1 builds). Near and far planes hold the whole warped tree.
+Log: one line a segment played through, "Tree show: FLY-BY 15.0 s, 900 frames, interval ...",
+with the frame intervals (mean, 95th percentile, worst, how many over 25 ms), lines drawn and
+the edge pass's render-thread CPU. The DETAIL panel's read-out describes the segments' frames.
+Second display: no new state. Through FINAL and FLY-BY the snapshot is the flight's end (the
+final position, its last move lit, the presented depth's statistics); in REPLAY it is the depth
+replayed: its counters and score, its best line and the board after its best move.
+
+INSPECTOR (hover, click, the second display)
+Hover: every tree frame (tree_inspect.inc, through the hook of tree_scene_recorded in the flight
+and of tree_show.inc in FLY-BY and REPLAY) finds the line or node nearest the pointer, within 6
+px, among what that frame drew: its record (tree_pick_last, TreePickFrame: the chunk ranges it
+submitted, layer by layer, of both vertex arrays), each line kept or dropped by the rule its
+shader applied (tree_pick_keep: MAX_EDGES's distance cut by the child end's distance; the
+coverage policy's share map against the line's keep rank, from a CPU copy of every child's keep
+bytes; the fly-by's sweep window at its floor; the replay's search order), plus the CPU-drawn
+focus families (the candidate spheres) and the best line, all through the frame's own warp, MVP
+and near plane. Hover follows a pointer in use: one moved in the last 3 s (display.c hides an
+idle pointer after 3 s) or over a paused show, never in a hidden window (LAB_HIDDEN_WINDOW: it
+would read the real cursor). Chunks are tested by their boxes (eight
+corners projected); only the lines of chunks whose screen box holds the pointer are projected.
+A line stands for its child node; at its parent end (a junction) for that parent; a node under
+the pointer beats a line merely passing it (1.5 px). Each edge's node is kept with the geometry
+(tree_edge_node[2], built with the vertex arrays). A still pointer over a still view costs
+nothing. The lines' vertices are read at scattered places (memory bound), so a heavy pick is not
+repeated every frame: while the camera moves, one over 1 ms holds its result for up to five
+frames (about 1 ms a frame on average); over a still view, 3 ms. Measured on this Mac, live
+opening (2-3.7 M records, MAX_EDGES 100 %, the root overview, the densest case): 40,000-100,000
+lines tested a pick, 0.5-3.3 ms; deeper in the tree or recorded, 800-11,600 lines, 0.03-0.5 ms.
+The box test never changes the result: build/visual_inspect_pick_check SESSION [PERCENT] picks
+1,500 pointers at each of five poses (half on drawn line ends) both ways; on the Mac's live
+opening session 7,500 of 7,500 identical at 100 % (0.71 ms mean against 10.6 ms for every line)
+and at 2 % (0.29 ms against 0.62 ms).
+The tooltip: the move and its path's tail, ply, the depths whose own tree holds the path, the
+line's own record (score, White-relative, 40000 = no score; status; bound; PV; children).
+Click: a press and release without a drag (a drag still orbits) selects and pauses the show,
+like the other inspection gestures. Esc or a click on empty space clears; resuming (Space,
+RESUME, the secondary) clears, so the presentation never flies on with a stale selection; a
+phase change or jump clears. The selection's path from the root is drawn bright. A deeper depth
+or a new trace finds the selection again by its depth and move path (or clears it).
+The second display (LabInspect, STATE section INSPECT) shows the node's position with the move
+that led there, the path in SAN, ply, depth, score, static evaluation, status, flags, children,
+the depths that recorded the path and the explanation; a final position (a main-search leaf at
+the iteration's depth, or a quiescence node without children) shows the engine's static
+evaluation through eval_view.h on the whole canvas (its boxy layout at full size; the selection
+named in its title), its animation restarting with each new selection (the generation and the
+node's board, path, ply and depth: the primary's generation restarts with every run).
+Positions (inspect_position.c, no raylib): the path's SAN moves are replayed with chess.c
+(make_bot_move, as the search makes them) from the turn's real root: the live game's moves so
+far (each turn's own and reply moves, learnt from the states the presentation sees, or from the
+session's turn files) replayed with bot_fight/rules.c from the initial position, so castling,
+en passant and the repetition history are the game's; --recorded: the trace's "# opening" line.
+Checked against the turn's root board; without the history the root is built from the board
+(castling from kings and rooks at home, no en passant) and the inspector says so.
+How a reason is derived: the recorder lists a node's children in the order the engine searched
+them (tree_trace_children after ordering; quiescence after its filter), entered children finish
+DONE with the value they returned, and the children never entered finish PRUNED. The alpha-beta
+window of every node of the path is rebuilt from those values exactly as search.c moves it: the
+root window is (-32500, 32500); White raises alpha, Black lowers beta, with each earlier
+sibling's value (alpha_beta_minimax_TT_V2, the root loop); in quiescence the stand pat
+(piece_table_eval of the replayed position, unless in check) moves it first (SEE_Quiesce).
+Main search: a pruned move's parent stopped at the first sibling whose value closed the window
+(beta <= alpha): the inspector names that sibling, its place in the search order, its value
+against the bound, where the bound came from (the earlier alternative of the other side, at its
+ply, that set it, or a stand pat), and how many moves were skipped. Quiescence: a capture after
+the last one searched, with the window closed (best >= beta, White; <= alpha, Black), was
+skipped by that cutoff; otherwise SEE_Quiesce's filter rejected it: recomputed on the replayed
+position with the engine's own Static_Exchange_Eval (a more valuable piece taking a cheaper one,
+not the king, not to the first or last rank, losing more than a pawn, giving no check).
+Checked headless (build/visual_inspect_check, make visual_check_inspect ARGS=SESSION) on the
+recorded fixture (25,000 nodes) and the Mac's live opening session (410,000 nodes of 3.7 M):
+every path replays to its ply; every main-search prune is explained by a cutoff rebuilt from the
+recorded window, the rebuilt cutoff always being the last searched sibling; quiescence prunes:
+27 % by SEE, 73 % by a cutoff, none unexplained; 0.005 ms an explanation.
+Limits: the explanation is the recorded data's, not a re-search. Values are the ones the engine
+returned; whether a TT hit's stored entry was exact or a bound is not recorded (only the
+returned value against the node's own window). A window is "not fully in the record" when a
+sibling on the path has no value (the sample keeps all siblings of an expansion or none, so
+this happens only beside a rescued PV, whose legal alternatives carry no verdict). The live
+sample omits most subtrees (TREE_FULL): a searched node may show no children. The quiescence
+SEE verdict is recomputed, not recorded; the recorded fixture has no quiescence nodes. Mate
+scores are shown as the ply of the mate; 40000 is no score.
+Measurement: LAB_INSPECT_SCRIPT on the primary scripts hover and selection ("SECONDS ACTION
+[ARGS]" separated by ';', seconds from the first tree frame: hover X Y, hover-node ID, find KIND,
+click, select KIND, select-node ID, clear, pause, play, log, capture NAME; KIND pruned qpruned
+seepruned searched leaf qleaf tt unknown pv any); LAB_INSPECT_LOG=1 prints the pick costs once a second;
+LAB_INSPECT_CAPTURES=DIR on the secondary saves each new selection's canvas twice.
+
+LIFETIME AND VALIDATION
+CPU layout precedes GPU upload; GPU resources are released before CloseWindow,
+except the edge shader programs and the optional half-size layer, which are
+created once and kept across live geometry uploads until the window closes.
+The renderer does not link engine algorithms; the worker owns those processes.
+--validate checks the saved fixture's finite geometry, exact ply coordinates,
+child containment, connected detail and retained edge counts. Live-specific
+checks are visual_check_live_tree, visual_check_live_view, visual_check_live_context
+and visual_check_live_game. They cover PV routes/board state, iteration timing,
+admitted-depth caps, continuous optional extension, late-upload stability,
+immutable imports, corrupt inputs, actual legal play and terminal/watchdog paths.
+Images and motion still require native capture review beyond numerical checks.

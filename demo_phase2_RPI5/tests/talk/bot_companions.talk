@@ -1,0 +1,39 @@
+# The two bot companions on the second display (lane bot-comp; bot.md 2.15), in a pair with the Pi 3B+
+# project's own second display on a loopback port. T turns the presenter's override on (it stays on
+# through every slide change until T again), then the bot slides: on bot_tt and bot_ladder the second CRT
+# shows bot_search with the stored search's last pass (the position, the best line stepping, the counts),
+# on eval_tables bot_eval (the evaluation of the best line's last position, ten seconds, then held), on
+# tree_real bot_search following the replay. T again gives the second CRT back to the visitor's view. The
+# second display saves its picture 0.6 s, 3 s and 11 s after every change
+# (shots/second_NNN_<slide>_<view>_tS.png). With no stored search the companions show the recorded
+# fixture's line or their empty values; the run passes either way.
+#! pair
+#! env LAB_SECOND_SHOT_TIMES=0.6,3,11
+#! seconds 150
+wait 3
+slide bot_tt
+wait 2
+expect second=player
+key T
+frames 2
+expect second=slide
+wait 4
+shot bot_companions_bot_tt.png
+slide bot_ladder
+wait 4
+expect second=slide
+slide eval_tables
+wait 12
+expect second=slide
+slide tree_real
+wait 5
+expect second=slide
+until held
+wait 12
+expect second=slide
+key T
+frames 2
+expect second=player
+wait 3
+log
+quit

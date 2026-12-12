@@ -1,0 +1,18 @@
+3d chess pieces — tunakron
+
+Source: https://opengameart.org/content/3d-chess-pieces
+Original download: https://opengameart.org/sites/default/files/chess_pieces.zip
+Author: tunakron — https://opengameart.org/users/tunakron
+Published: October 2, 2023. Downloaded: November 13, 2026.
+
+The author publishes these assets under Creative Commons Zero (CC0 1.0).
+License deed: https://creativecommons.org/publicdomain/zero/1.0/
+Legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode
+
+Files here are the six original GLB files from the author's download, unchanged.
+The application normalizes position/size and applies its own colors/lighting at
+load time. These are temporary presentation pieces, not the team's final CAD.
+
+The source page identifies author "tunakron" and license "CC0". CC0 permits
+copying, modifying, distributing and performing the work, including commercial
+use, without permission. The license provides no warranties.

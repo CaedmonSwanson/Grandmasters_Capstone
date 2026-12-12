@@ -1,0 +1,6 @@
+[submodule "hardware/rfid-chess-squares/staff_parts"]
+	path = hardware/rfid-chess-squares/staff_parts
+	url = https://git.doit.wisc.edu/engr/ece/cmpe_courses/public/ece453/altium/altium-parts.git
+[submodule "hardware/vga-dac/staff_parts"]
+	path = hardware/vga-dac/staff_parts
+	url = https://git.doit.wisc.edu/engr/ece/cmpe_courses/public/ece453/altium/altium-parts.git

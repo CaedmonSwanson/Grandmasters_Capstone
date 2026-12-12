@@ -1,0 +1,66 @@
+# Live search sample, iteration 9: capacity 500000 (limit 491808 before the PV reserve), 400422 records (393515 main, 6907 quiescence); 1 compactions in 0.8 ms dropped 1420 recorded expansions.
+# Per ply. kind: main or q (quiescence). engine_nodes: the engine entered this many nodes at this ply;
+# expansions: nodes it generated moves for (q: with at least one capture/evasion to try);
+# recorded_exp: expansions whose children are in the file; rate: their conditional sampling rate;
+# records: nodes of this ply in the file; q_leaves: main leaves that ran quiescence.
+ply	kind	engine_nodes	expansions	recorded_exp	rate	records	q_leaves
+0	main	0	1	1	1	1	0
+1	main	26	26	26	1	26	0
+2	main	64	64	64	1	1010	0
+3	main	737	729	729	1	1768	0
+4	main	2180	2020	2020	1	29414	0
+5	main	16485	15644	2783	0.177979	57879	0
+6	main	48761	44257	1902	0.237305	112580	0
+7	main	303741	279523	2154	0.177979	56157	0
+8	main	902827	789010	1499	0.237305	87012	0
+9	main	4657831	0	0	1	47668	0
+9	q	0	699628	1391	1	0	4655137
+10	q	1653538	159162	350	1	4225	0
+11	q	183269	93515	223	1	923	0
+12	q	144551	54977	147	1	560	0
+13	q	72787	35201	96	1	477	0
+14	q	48988	21695	50	1	201	0
+15	q	28302	12285	38	1	137	0
+16	q	16904	8894	36	1	79	0
+17	q	11970	5462	35	1	119	0
+18	q	7698	3841	25	1	101	0
+19	q	6538	2799	7	1	47	0
+20	q	3979	2197	5	1	12	0
+21	q	4077	1298	2	1	20	0
+22	q	1797	932	0	1	6	0
+23	q	1705	548	0	1	0	0
+24	q	709	380	0	1	0	0
+25	q	553	198	0	1	0	0
+26	q	211	78	0	1	0	0
+27	q	114	26	0	1	0	0
+28	q	26	13	0	1	0	0
+29	q	15	2	0	1	0	0
+30	q	2	0	0	1	0	0
+# Per root move (engine order): records in the file below it (itself included) and engine nodes entered below it.
+root	san	records	engine_nodes
+0	c5	140277	2904329
+1	Bxh6	12497	323069
+2	h3	9200	218383
+3	Bd2	22257	736450
+4	Rb1	10849	219640
+5	Ra1	17885	335108
+6	Nd2	11407	140299
+7	Bf4	22866	472082
+8	Qc2	9711	163354
+9	Rf1	6099	78403
+10	Ne5	14736	231409
+11	g3	11253	264015
+12	Re2	5761	44887
+13	Qd2	11819	244662
+14	Rc2	9392	156474
+15	Rc3	11964	281981
+16	Qd3	6001	42232
+17	Qe2	4812	41990
+18	Kf1	2680	58485
+19	Kh1	2513	39325
+20	g4	5994	102210
+21	h4	4375	77413
+22	b4	5773	119023
+23	Bg5	19918	448455
+24	Ng5	9842	191551
+25	Nh4	10540	185156

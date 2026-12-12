@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "https://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- App identity and the usage description shown when recording from a microphone. -->
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key>
+    <string>ECE453 Demo Recorder</string>
+    <key>CFBundleExecutable</key>
+    <string>DemoRecorder</string>
+    <key>CFBundleIdentifier</key>
+    <string>edu.ece453.demo-recorder</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Record narration from the microphone you select for the demo video.</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+</dict>
+</plist>

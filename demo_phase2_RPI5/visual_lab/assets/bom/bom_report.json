@@ -1,0 +1,141 @@
+{
+  "rfid": {
+    "parts": 159,
+    "lines": 35,
+    "schematic_symbols": 99,
+    "joined_by": {
+      "id": 159
+    },
+    "fields_present": {
+      "designator": 159,
+      "value": 159,
+      "comment": 83,
+      "footprint": 159,
+      "description": 143,
+      "maker": 19,
+      "part": 111,
+      "supplier": 4,
+      "supplier_part": 4
+    },
+    "sources": [
+      "altium_files/RFID Chess Squares/RFID Multiplex Evaluation.PcbDoc",
+      "altium_files/RFID Chess Squares/01-Revision_History_and_Contents.SchDoc",
+      "altium_files/RFID Chess Squares/1_to_4_Demultiplexer.SchDoc",
+      "altium_files/RFID Chess Squares/Antenna.SchDoc",
+      "altium_files/RFID Chess Squares/Connector.SchDoc",
+      "altium_files/RFID Chess Squares/EMC_Filter.SchDoc",
+      "altium_files/RFID Chess Squares/IO_Expander.SchDoc",
+      "altium_files/RFID Chess Squares/LED_Array.SchDoc",
+      "altium_files/RFID Chess Squares/RFID_IC.SchDoc",
+      "altium_files/RFID Chess Squares/Top.SchDoc"
+    ],
+    "part_number_from_purchase_list": 91,
+    "purchase_list_ambiguous": [
+      "C108 (CC0603KRX7R6BB103, GRM21BR71C475KE51L)"
+    ]
+  },
+  "chessboard": {
+    "parts": 112,
+    "lines": 24,
+    "schematic_symbols": 80,
+    "joined_by": {
+      "id": 112
+    },
+    "fields_present": {
+      "designator": 112,
+      "value": 112,
+      "comment": 21,
+      "footprint": 112,
+      "description": 105,
+      "maker": 11,
+      "part": 11,
+      "supplier": 4,
+      "supplier_part": 4
+    },
+    "sources": [
+      "altium_files/Chessboard-Control-Board/Rules.PcbDoc",
+      "altium_files/Chessboard-Control-Board/01-Mechanical-Power.SchDoc",
+      "altium_files/Chessboard-Control-Board/Board Breakout.SchDoc",
+      "altium_files/Chessboard-Control-Board/Ethernet Power.SchDoc",
+      "altium_files/Chessboard-Control-Board/Ethernet SPI.SchDoc",
+      "altium_files/Chessboard-Control-Board/MCU-Setup.SchDoc",
+      "altium_files/Chessboard-Control-Board/Top.SchDoc"
+    ]
+  },
+  "sensor": {
+    "parts": 153,
+    "lines": 41,
+    "schematic_symbols": 154,
+    "joined_by": {
+      "id": 153
+    },
+    "fields_present": {
+      "designator": 153,
+      "value": 153,
+      "comment": 46,
+      "footprint": 153,
+      "description": 147,
+      "maker": 67,
+      "part": 66,
+      "supplier": 45,
+      "supplier_part": 45
+    },
+    "sources": [
+      "altium_files/Sensor-Board-Control-Board/Rules.PcbDoc",
+      "altium_files/Sensor-Board-Control-Board/01-Mechanical-Power.SchDoc",
+      "altium_files/Sensor-Board-Control-Board/02-MCU-Setup.SchDoc",
+      "altium_files/Sensor-Board-Control-Board/03-Sensors-IO.SchDoc",
+      "altium_files/Sensor-Board-Control-Board/04-7-Segment-Disp.SchDoc"
+    ]
+  },
+  "power": {
+    "parts": 36,
+    "lines": 18,
+    "schematic_symbols": 36,
+    "joined_by": {
+      "id": 36
+    },
+    "fields_present": {
+      "designator": 36,
+      "value": 36,
+      "comment": 22,
+      "footprint": 36,
+      "description": 36,
+      "maker": 10,
+      "part": 7,
+      "supplier": 1,
+      "supplier_part": 1
+    },
+    "sources": [
+      "altium_files/ECE453-Power - Copy/ECE453.PcbDoc",
+      "altium_files/ECE453-Power - Copy/01-Revision_History_and_Contents.SchDoc",
+      "altium_files/ECE453-Power - Copy/02-Power-V3P3.SchDoc",
+      "altium_files/ECE453-Power - Copy/03-Power-V5P0.SchDoc",
+      "altium_files/ECE453-Power - Copy/04-Power-Connectors.SchDoc"
+    ]
+  },
+  "dac": {
+    "parts": 63,
+    "lines": 13,
+    "schematic_symbols": 61,
+    "joined_by": {
+      "footprint": 44,
+      "name": 19
+    },
+    "fields_present": {
+      "designator": 63,
+      "value": 63,
+      "comment": 1,
+      "footprint": 63,
+      "description": 63,
+      "maker": 0,
+      "part": 18,
+      "supplier": 0,
+      "supplier_part": 0
+    },
+    "sources": [
+      "altium_files/caedmon-binary-dac/binary_dac.PcbDoc",
+      "altium_files/caedmon-binary-dac/binary_dac.SchDoc"
+    ]
+  }
+}

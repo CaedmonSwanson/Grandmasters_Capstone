@@ -1,0 +1,47 @@
+# The million positions of the engine benchmark (build/engine_bench --make-plan; engine.md 2.2.3).
+# One line an entry: entry <game> <ply> <depth> <count>; count is every position 1 to depth plies below
+# the position after <ply> plies of <game> in games.txt. The entries add up to exactly 1,000,000.
+entry g003 28 3 28268
+entry g003 72 3 5920
+entry g003 116 3 4094
+entry g008 36 3 27275
+entry g013 32 3 35952
+entry g013 76 3 24761
+entry g018 48 3 36476
+entry g023 28 3 53960
+entry g023 72 3 10778
+entry g028 48 3 22376
+entry g028 92 3 5756
+entry g028 136 3 724
+entry g031 12 3 47295
+entry g031 55 3 30709
+entry g033 28 3 41819
+entry g038 28 3 22635
+entry g038 72 3 21569
+entry g038 116 3 617
+entry g043 44 3 28218
+entry g043 88 3 13551
+entry g048 24 3 58153
+entry g053 24 3 38596
+entry g053 68 3 53718
+entry g058 12 3 52765
+entry g058 56 3 30565
+entry g058 100 3 11231
+entry g058 144 3 11557
+entry g058 188 3 134
+entry g058 232 3 2863
+entry g060 44 3 24435
+entry g060 85 3 1843
+entry g063 32 3 52016
+entry g068 8 3 46019
+entry g068 52 3 48446
+entry g068 96 3 64722
+entry g083 12 3 36181
+entry g098 112 3 1187
+entry g098 156 3 168
+entry g100 128 3 1322
+entry g100 216 3 1084
+entry g003 68 2 65
+entry g003 104 2 66
+entry g003 112 2 110
+entry g008 20 1 1

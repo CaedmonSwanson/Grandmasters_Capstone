@@ -1,0 +1,37 @@
+# Slide 5's READER / TAG panel without its INSTANTANEOUS block, and the block back on slide 6 (lane
+# captions-five; the team's round 1: "Slide 5: Remove instantaneous section"). The switch holds until a
+# page sets it again (rfid_diagnostics_show_instantaneous: rfid_board false, rfid_field true), so this
+# goes rfid_board, rfid_field, rfid_board again and sys_overview, and saves each: the panel must be short
+# on both rfid_board pictures (the card "THE RFID BOARD" 29 px under it) and whole on rfid_field's. The
+# caption check is on (every CALLOUT and CARD inside the caption area, none overlapping another), and the
+# call-outs of rfid_board and sys_overview show the one call-out colour. Pictures go to $LAB_TALK_CAPTURE;
+# build/talk_words --lines reads their words (INSTANTANEOUS on rfid_field only).
+#! env LAB_TALK_CAPTION_CHECK=1
+#! seconds 150
+slide rfid_board
+expect slide=rfid_board
+wait 0.4
+seek 23.9
+frames 3
+shot five_rfid_board_end.png
+expect play=paused
+slide rfid_field
+expect slide=rfid_field
+wait 0.4
+seek 6.95
+frames 3
+shot five_rfid_field_end.png
+expect play=paused
+slide rfid_board
+expect slide=rfid_board
+wait 0.4
+seek 9.8
+frames 3
+shot five_rfid_board_again.png
+slide sys_overview
+expect slide=sys_overview
+wait 0.4
+seek 7
+frames 3
+shot five_sys_overview_t007.png
+quit

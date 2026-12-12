@@ -1,0 +1,21 @@
+# A SYSTEM window held at its end (lane ctrl-held; knob talk.held_system = 1 in config/quality.conf, with
+# held_texture = 1 in config/talk.conf). The slide this was made for, ctrl_board, sweeps back and forth over
+# its one-layer views since the user's round 2 (2026-12-07) and never holds, so no slide of the talk holds a
+# still SYSTEM view now; the knob stays for one that does. What is left to check: a SYSTEM hold whose scene
+# shows something that moves by itself (power_board: system_scene_still is false there) is drawn every frame
+# (picture.drawn stays 0), and so is the next slide.
+#! seconds 90
+slide power_board
+until ready
+seek 1000000
+resume
+frames 30
+expect play=held
+expect picture.drawn=0
+shot ctrl-held_power_held.png
+next
+frames 5
+expect slide=vga_adapter
+expect picture.drawn=0
+log
+quit

@@ -1,0 +1,110 @@
+CURRENT RASTER INSPECTION (2026-11-14)
+System time68-83 RED,83-93 GREEN,93-103 BLUE,103-110 fullRGB raster.
+All four segments have the same80x80 cursor, instantaneous physical GPIO words,
+ON sourcing copper/LED paths, blanking, and voltage traces. TheRGB segment uses
+three voltage panels and all18 live bit indicators rather than anR-only readout.
+
+The source is a frozen rendered frame before net filtering, cursor and diagnostic
+overlays. This prevents sampling/filtering feedback. It is a software reference,
+not measured GPIO output or the final overlay pixels. Pause/resume does not
+recapture that source; an explicit seek or a new color segment can select another.
+
+The80x80 outline represents a footprint; its instantaneous sample is an actual
+pixel on the center scanline. Fifteen representative scanlines, one per80 rows,
+are replayed;79 intermediate rows are explicitly skipped. Each retained line
+preserves1600+64+192+304 pixel-clock intervals. The final vertical blank interval
+is decimated by the same80 factor. This is a decimated raster demonstration,
+not a literal uniformly slowed full frame.
+
+Scope x units are microseconds of concatenated retained-line time. It fills over
+2presentation seconds and then scrolls, with a slight quadratic scan-speed ramp.
+The scope no longer takes1024moving point samples: that skipped narrow pulses
+when the sample grid moved. It now examines every pixel clock, collects fixed
+16-clock bins anchored to the physical raster, and retains first/last codes,
+analog min/max and physical-bitAND/OR. A one-clock pulse therefore retains its
+amplitude and bit transition throughout the scroll. The renderer shows the
+extrema envelope rather than smoothing or inventing intermediate voltages.
+The16-clock grouping limits exact horizontal edge localization, not peak height.
+Up to1024bins fit each scope window; right-edge partial bins grow only as new
+samples actually arrive. No future pixels appear in an initially empty scope.
+
+Blanking forces allRGB bits low. Resistor voltages use native component values.
+Only ON sourcing bit/LED nets and their analog output/ground paths are highlighted.
+Low GPIO branches still contribute conductance in theDAC equation; their sinking
+paths are deliberately omitted from the highlight. Small whiteLED cores are a
+post-tint display overlay and are excluded from electrical trace samples.
+GPIO drive resistance, parasitics and transmission-line effects are unmeasured.
+
+VGA ADAPTER / PRESENTATION MODEL
+
+The native sources are altium_files/caedmon-binary-dac/binary_dac.PcbDoc and
+binary_dac.SchDoc. The LED positions and header net assignments were read from
+the PcbDoc's Pads6 and Components6 records, not inferred from a generic HAT.
+
+Each channel uses six parallel weighted resistors into the VGA output. Physical
+schematic bits 0..5 use 549, 1100, 2200, 4420, 8760 and 17600 ohms respectively.
+Thus bit0 has the largest analog weight. Existing demo/crt_viewport.c reverses
+the six bits and packs the18 bits into an RGB888 carrier. The visualization
+uses exactly that same logical-code-to-physical-bit reversal.
+
+Native physical header wiring:
+       bit0 bit1 bit2 bit3 bit4 bit5
+  R GPIO 16   17   18   19   20   21
+  R pin  36   11   12   35   38   40
+  G GPIO 10   11   12   13   14   15
+  G pin  19   23   32   33    8   10
+  B GPIO  4    5    6    7    8    9
+  B pin   7   29   31   26   24   21
+  VSYNC GPIO2 / physical3; HSYNC GPIO3 / physical5.
+The full40-pin connector is modeled mechanically; not every pin is connected
+electrically on this PCB. Native header pin1 is(10.414,52.324)mm before board
+recentering, pin2 is(12.954,52.324), and pairs step down2.54mm inY.
+
+The18 LEDs are Kingbright APT1608 parts:0603 /1.6x0.8mm /0.75mm high, with4.7k
+series resistors on their individual digital bit branches. Red is
+APT1608LSECK/J3-PRV, green APT1608LZGCK, blue APT1608LVBC/D. They are not0402.
+Runtime mesh positions come from their original component/pad locations.
+
+This is a parallel pixel DAC, not a PWM brightness encoding. A pixel's six-bit
+word persists for that pixel period. A solid maximum-intensity color holds all
+six physical bits high during active video and low during blanking. A tinted
+picture contains varying codes; its LEDs need not all have equal brightness.
+At a189MHz pixel clock the eye averages this activity. During the slowed
+inspection the LEDs instead show the selected pixel's exact physical GPIO word.
+The halo/core exposure is a visibility aid, not calibrated luminous intensity.
+No189MHz software loop is executed.
+
+SCOPE AND DUTY CYCLE
+The source is read back once for an inspection segment/navigation target,
+then held while its pixel stream is inspected. Sparse image samples still
+provide frame-average duty estimates; current GPIO codes and the scope come
+from the exact retained raster rows. A recorded/live source can replace that
+image without changing the resistor model or telemetry structure.
+
+Assumed target mode is standard DMT1600x1200@70:
+  pixel clock189.000MHz; horizontal1600+64+192+304=2160pixels;
+  vertical1200+1+3+46=1250lines; H87.5kHz; V70Hz; positive H/Vsync.
+Active-pixel fraction=(1600/2160)*(1200/1250)=0.711111.
+The existing deployment display.ini remains1024x768@60; this prototype does
+not apply or prove the target mode on the Pi or KDS CRT.
+
+With ideal3.3V GPIO sources, a75-ohm CRT termination, and the nominal schematic
+resistor values, the transfer used is
+  Vout = sum(Vbit/Rbit) / (1/75 + sum(1/Rbit)).
+The digital-low branches remain tied to0V and therefore remain in the
+conductance denominator. Code63 gives0.698863V. The display estimates do not
+include GPIO output resistance, trace/cable losses, LED-induced rail droop,
+transient parasitics, or the real monitor input tolerance. Scope figures are
+modeled voltages from real picture samples, not measured hardware waveforms.
+
+PRIMARY REFERENCES
+Raspberry Pi DPI/header documentation:
+https://www.raspberrypi.com/documentation/computers/raspberry-pi.html#display-parallel-interface-dpi
+Linux DMT entry0x35 (1600x1200@70):
+https://github.com/torvalds/linux/blob/master/drivers/gpu/drm/drm_edid.c
+Kingbright packages:
+https://www.kingbrightusa.com/category.asp?catalog_name=LED&category_name=KCH20603+Chip+SMD-1.6X0.8mm&page=1
+https://www.kingbrightusa.com/images/catalog/SPEC/APT1608LZGCK.pdf
+https://www.kingbrightusa.com/images/catalog/SPEC/APT1608LVBC-D.pdf
+Local deployment mapping: demo/pi5/START_HERE.txt, display.ini,
+demo/crt_viewport.c, demo/pi5/test_repack.py.

@@ -1,0 +1,29 @@
+# SWAP BOARDS and the 3D adapter (lane loop-c, after the segment A review). The adapter board this
+# display drives can change while the talk runs (SWAP BOARDS in the COLOR window, on every slide), and the
+# 3D adapter's model is told each time it does (main.c, follow_own_board), so with vga.model_follows_board
+# on it lights the board that is fitted: the state line's board= and vga.model= change together, both
+# ways (vga.model reads the model's own bit order, vga_reverse6). SWAP BOARDS is clicked where curves_ui.c
+# puts it ({1364,116,220,48}); it rests a second after a swap. Nothing is saved: the board file would go
+# to LAB_DISPLAY_CONFIG_DIR and the earlier demo's colour settings live under HOME (output_control.c), and
+# here both name a folder that does not exist, so a run on a Pi leaves the user's files alone.
+#! seconds 60
+#! env LAB_QUALITY=vga.model_follows_board=1
+#! env LAB_DISPLAY_CONFIG_DIR=/nonexistent/ece453-talk-swap
+#! env HOME=/nonexistent/ece453-talk-swap
+slide vga_adapter
+frames 3
+expect board=corrected
+expect vga.model=corrected
+tool color open
+frames 3
+click 1474 140
+frames 3
+expect board=reversed
+expect vga.model=reversed
+wait 1.2
+click 1474 140
+frames 3
+expect board=corrected
+expect vga.model=corrected
+log
+quit

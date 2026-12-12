@@ -1,0 +1,24 @@
+CRT Monitor — Jarlan Perez
+Source: https://poly.pizza/m/8jVB0zIXKCv
+Author: https://poly.pizza/u/Jarlan%20Perez
+License: Creative Commons Attribution 3.0 Unported (CC BY 3.0)
+License text: https://creativecommons.org/licenses/by/3.0/
+Downloaded 2026-11-13 from:
+https://static.poly.pizza/5d57165f-bb0e-404d-91aa-e3ed848d1730.glb
+
+jarlan_crt.glb is the original downloaded asset. Runtime adaptations:
+orientation changed to Z-up; cabinet scaled to a nominal 400mm width;
+vertical dimension compressed to provide a 4:3 screen; ghost surfaces and
+welded crease/silhouette edges rendered in green; original glass overlaid
+with an exact frozen render of this project's starting search-tree canvas.
+
+This is a generic CRT visualization stand-in for the team's KDS1911.
+It is NOT an exact KDS1911 mechanical model, and the cabinet dimensions
+and controls must not be used for fabrication or engineering fit checks.
+No suitable exact KDS1911 CAD asset was found during the V1 asset search.
+
+second_display.png (1024 x 768) is this project's own picture, not a download: the second CRT as
+the visitor sees it (YOUR MOVE after 1. e4 e5 against pc_tb_killer_TT_ID_PV_SEE), saved by the
+Pi 3B+ project's own program (OpenGL 2.1 build) in a hidden pair run on the Mac, 2026-12-09
+(tools/talk_run.py --file tests/talk/game_e2e4.talk: shots/second_006_engine_vectors_player_t0.5.png,
+talk-v1 c0632a8). The SYSTEM scene draws it on the second CRT's glass (system.crt_sizes).

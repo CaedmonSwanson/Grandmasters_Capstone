@@ -1,0 +1,144 @@
+# Every word the source viewer shows that is not code (design code.md 2.12). Hand-written; read by
+# tools/software_view.py, which puts the words into manifest.tsv. TAB-separated:
+#   S  scene  title  file id      the old show's twelve scenes: the window's title, the file opened first
+#   D  folder id  text           a folder's text (. is the home page); the first sentence is its row's line
+#   W  tree:path  text           a written summary of one file (else the file's own header comment is shown)
+# Rules the tool checks: one to three sentences, at most 330 characters.
+
+S	title	Title card: the interlude between loops	pi5/show/show.c
+S	video	Video: the interlude footage	pi5/show/video.c
+S	tree	Search tree: the engine thinking	bot/engine/search.c
+S	rfid	RFID: how a reader antenna sees a chess piece	pi5/rfid/rfid.c
+S	scan	Board scan: reading all 64 squares	pi5/scan/full_board.c
+S	sys.rfid	System: the RFID antenna boards	rfid/drivers/rfid_board.c
+S	sys.chess	System: the chessboard control board	chessboard/main.c
+S	sys.sensor	System: the input board	input/source/ctl_logic.c
+S	sys.power	System: the power supply board	pi5/system/circuit_model.c
+S	sys.pi	System: the Raspberry Pi 5	pi5/program/main.c
+S	sys.dac	System: the binary DAC (VGA output board)	vga/output/output_map.c
+S	sys.crt	System: the CRT display	pi5/system/crt_model.c
+
+D	.	All the software of the project, in eight folders. One for the chess bot, one for each board that runs code or is fed by code, and one for the tools. Third-party libraries (raylib, the PSoC board support packages, FreeRTOS), built files and data files are not listed.
+D	bot	The chess engine and its search, written by hand in C, and what runs them. The engine keeps the board and finds every legal move. The search looks ahead and picks the bot's move.
+D	bot/engine	The handwritten engine, shown exactly as written. The rules of chess are in chess.c, the search in search.c and the evaluation tables in piece_tables.c.
+D	bot/harness	Code around the engine that is not part of it. The match rules, the UCI link to an outside engine, and the list of bot versions found at build time.
+D	bot/worker	The separate program that runs a search for the display program. It has no graphics and writes its result to files.
+D	bot/recorder	Records every position the search visits. Hooks are added to a copy of search.c at build time; the original is not edited.
+D	bot/tools	Tools that time the engine and record the search the tree slides show.
+D	bot/lab	The Chess Lab: the earlier program where the engine was written and tested. A person plays a bot in a raylib window, and the rules tests and the speed benchmark run without a window.
+D	bot/lab/demo	The lab's demo: the same 1024x768 layout on the Mac and on the Pi 5's CRT, with every registered bot.
+D	bot/lab/rules	The rules tests: a runner without a window plays fixed rule cases through an adapter to the engine. No engine logic lives here.
+D	bot/lab/tools	Build-time tools: the list of bot versions, the pinned outside engines and the raylib build.
+D	bot/lab/id_pv_20261018	A study of 2026-10-18 (id_pv): measurement copies of the engine are built and timed. The handwritten engine stays untouched.
+D	bot/lab/tt_study_20261017	The transposition-table study of 2026-10-17: experimental code, not installed in the playable engine.
+D	bot/lab/see_q_20261018	A study of 2026-10-18 (see_q): versions of a snapshot of the engine are built, played in games and profiled.
+D	bot/lab/q_order_20261019	A study of 2026-10-19 (q_order): move-ordering versions of the search, built from the see_q snapshot, benchmarked and graded.
+D	bot/lab/delta_integration_20261018	A local check of 2026-10-18 (delta_integration). Nothing here is linked into the normal programs.
+D	rfid	Sixteen boards under the chessboard: one reader chip, four antennas, eight LEDs each. They have no processor. This is the team's firmware for them, the reader driver and the scan of every square, and it runs on the chessboard control board.
+D	rfid/drivers	The reader chip, the tag activation, one whole RFID board, and its I/O expander. Only rfid_board.c may switch an antenna or the field.
+D	rfid/tasks	The scan: one task for each chain of four boards. Also the bring-up console and the LED test for a single board.
+D	rfid/analysis	The matching network and the antenna, computed from the schematic and the copper. It feeds the Smith and Bode charts.
+D	rfid/tools	The tools that make the charts' data: the coil computed from the board's copper, the team's simulation read into text, and the data file of the Smith and Bode pages.
+D	chessboard	The team's firmware for the PSoC 62 on the chessboard control board, on FreeRTOS. Four tasks scan the four chains of RFID boards side by side. One task turns the readings into moves and one reports them to the input board over a UART.
+D	chessboard/app	The board model: which antenna is which square, and how readings become moves. Also the square LEDs.
+D	chessboard/tasks	The game task and the host task, and the messages they pass.
+D	chessboard/protocol	The 80-byte frames between this board and the input board. The same two files are built into the input board's firmware.
+D	chessboard/drivers	The processor's own buses and clock. SPI and I2C to the chains, the UART to the input board, the crystal.
+D	chessboard/config	Pin assignments from the schematic, and every timing choice.
+D	chessboard/util	The debug console.
+D	chessboard/docs	The link protocol in full, and how to flash the board.
+D	input	The firmware for the PSoC 6 module on the input board, with no operating system. It reads the dial and the two buttons and drives the four digits and the lamps. It also passes messages between the Raspberry Pi 5 and the chessboard control board.
+D	input/source	The board's behaviour in plain C, the chip-specific part, the chessboard link.
+D	input/test	The same logic built for a laptop. Tests against a simulated board and a simulated chessboard, and a stand-in for the board's serial port.
+D	input/tools	A check of the built image before it is flashed.
+D	pi5	The program that draws this screen. It runs the talk and its animations and the player's game against the bot. It tells the second display what to show over an Ethernet cable.
+D	pi5/program	The main program and what every scene shares.
+D	pi5/talk	The talk: the deck of slides, the slide clock, the controls and what the pages share.
+D	pi5/pages	One file for each page slide.
+D	pi5/game	The player's game: the rules around the real chessboard, the clocks, the LEDs.
+D	pi5/board_io	The serial link to the input board.
+D	pi5/link	The Ethernet link to the second Pi: messages, clocks, shared input.
+D	pi5/tree	The search tree in 3D, the node inspector and the evaluation view.
+D	pi5/rfid	The RFID field scene: the field model, the precomputed field and its drawing.
+D	pi5/scan	The board scan scene: 64 antennas read one after another.
+D	pi5/system	The tour of the boards: the 3D scene, its timeline, the live input board.
+D	pi5/pcb	Reads the circuit boards and schematics exported from the team's design files. Draws them.
+D	pi5/show	The old show's interlude and the video player.
+D	pi5/windows	The tool windows: this source viewer, the PCB viewer and the colour curves.
+D	pi5/platform	How the program is started at boot, watched and restarted.
+D	pi5/config	Settings files.
+D	pi3b	The program that draws the second CRT. It holds no game of its own: it draws what the Pi 5 sends, the player's board or the companion view of a slide. It is also built from files it shares with the Pi 5 program: the link, the display path and the board drawings.
+D	pi3b/program	The main program of the second display.
+D	pi3b/player	The player's view of the game.
+D	pi3b/views	The companion views: board and search, RFID, system, input board, PCB explorer. Also the talk's companions: what the second CRT draws when the presenter takes it over for a page slide.
+D	pi3b/project	The Pi 3B+ project's own files: its build, settings and first-boot installer.
+D	vga	The two VGA adapters have no processor. Each turns 18 of a Pi's video pins into three colour signals, six bits a colour. This is the software that feeds them: the last colour step of every frame, the tables for each adapter board, the colour tests and the display set-up.
+D	vga/output	From a finished frame to the pins. The screen mode, the six-bit codes, the curves and the colour tests.
+D	vga/signal	The model of the signal on the pins, used by the adapter scene and the scope view.
+D	vga/setup	Display timing and the desktop's colour table. Also the patch that lets the graphics library draw straight to the display.
+D	tools	What builds, checks, measures and ships the software. The deploy script, the card tools for the Pis, the input board's flash tools, the frame monitor and the tests.
+D	tools/deploy	Sending the software to the Pis and preparing their cards.
+D	tools/build	Programs run at build time.
+D	tools/board	Flashing and talking to the input board from the Pi.
+D	tools/measure	Frame rates and pictures.
+D	tools/linux_check	Compiles the Pi's code on the Mac before a Pi sees it.
+D	tools/tests	The automatic tests.
+D	tools/other	Tools with no folder of their own yet.
+
+W	input:Makefile	Builds the firmware with the ModusToolbox build system and the GCC compiler, with no operating system. It also writes the release image that the Pi uses to flash the board, and builds the laptop tests. The libraries can be copied from a local folder, so no network is needed.
+W	input:source/ctl_logic.c	What the input board does, written without any chip-specific code. It decodes the dial, debounces the buttons, drives the four digits and the lamps, reports every event to the Pi, and passes messages to and from the chessboard. Because it is plain C, the same file also runs in the tests on a laptop.
+W	input:source/ctl_logic.h	The board logic's interface, with a plain description of its behaviour and its serial protocol. Turning the dial changes a number from 0 to 9999 on the displays, and the two buttons light their LEDs while held. It also lists the few hardware functions each platform must provide, on the board or in the tests.
+W	input:source/hw_psoc6.c	The PSoC 6 side of the firmware: the microsecond clock, the pin interrupts, the serial port to the Pi, the I2C bus and a software UART to the chessboard. It names the pins each of them uses. All decisions are left to ctl_logic.c and cb_link.c, so this file only moves the bits.
+W	input:source/hw_psoc6.h	Declares the hardware start-up that the main program calls. It sets up the clock, serial port, inputs and I2C bus, and turns on the pin interrupts once the logic has started. It also reports when the chip restarted because of a fault, and where.
+W	input:source/main.c	The firmware's starting point on the input board's PSoC 6 chip. It starts the clocks and the board support, sets up the hardware and reports a crash from the last run if there was one. Then it turns on the pin interrupts and loops forever, letting the board logic do its work.
+W	input:test/host_test.c	Tests the board logic on a laptop against a fake board. The fake has five I2C port expanders, a serial port at the real speed, a dial and buttons whose edges arrive like real interrupts, and a simulated chessboard on the link. Time is simulated and starts just before the 32-bit clock wraps, to catch wrap-around bugs.
+W	input:test/pty_board.c	Runs the same board logic on a laptop behind a fake serial port, as a stand-in for the real board. It answers the Pi's commands exactly as the board would, at the real speed. With its chessboard option a simulated chessboard sits behind it, so a whole game can be tested without hardware.
+W	input:tools/check_hex.sh	Checks a built firmware image before it is flashed. It refuses any image that would write outside the chip's main flash memory, where the programmer could reject it or it could change protected settings. It also confirms that the programs for the chip's two cores start at the right addresses.
+W	pi5:bot_fight/rules.c	The match rules around the engine: the board for a game between two players. It turns moves to and from text, applies them, records them in standard notation and spots draws by insufficient material. It also writes out the game's moves for sending to Stockfish.
+W	pi5:bot_fight/rules.h	Declares the match board: the game state plus the move list in coordinate and standard notation. It keeps the match bookkeeping outside the engine itself. A game is capped at 512 half-moves.
+W	pi5:bot_fight/uci.c	Talks to an outside engine such as Stockfish in the UCI text protocol. It starts the engine as a separate program and exchanges lines of text with it through pipes. Reads never block, so the program never waits for the opponent.
+W	pi5:bot_fight/uci.h	Declares the handle for an outside engine and its states, from starting to thinking to moved. It can set the opponent's strength as an Elo rating. The live game uses it to play the handwritten engine against Stockfish.
+W	pi5:chess.c	The handwritten chess rules engine: the board, the pieces and every legal move. It keeps the position as bitboards plus a simple 64-square array, and generates legal moves quickly for the bots. It also makes and undoes moves, detects attacks and checks, and hashes positions to spot repetitions.
+W	pi5:chess.h	The engine's shared definitions: piece codes, colours, moves and the game state. Every other engine file includes it. The whole state of a game fits in about 130 bytes.
+W	pi5:piece_tables.c	The engine's position evaluation from piece-square tables. Each piece earns a bonus or a penalty by square, blended between opening and endgame weights as the game goes on. The method and weights are the well-known PeSTO tables, implemented by hand in this engine.
+W	pi5:piece_tables.h	The interface to the piece-square evaluation. It declares the table setup and the evaluation function, and the FLIP helper that mirrors a square for the other side. The search calls it to score a position.
+W	pi5:search.c	The handwritten search: how the engine looks ahead and picks a move. It uses minimax with alpha-beta pruning, iterative deepening, a table of positions already searched, a calm-down search through captures, and move ordering. Each improvement is kept as its own bot version, so the versions can play each other.
+W	pi5:search.h	The search's public interface: the bot functions, the evaluation function type and the search context. Scores are in centipawns, where one pawn is worth 100. The best line found is kept up to 64 moves deep.
+W	pi5:tree_view/trace.c	The recorder that watches the engine's search while it runs. A build script adds hooks to a copy of search.c, and each hook tells this file which position the search entered or left. The original search.c is never edited, so the tree on screen comes from the real, unchanged search.
+W	pi5:visual_lab/board_io/board_link.c	The Pi 5's side of the serial link to the input board. Once a frame it reads whatever the board sent over its USB serial port, without waiting, and turns each line into an event. The chessboard's messages arrive on the same line, passed on by the input board.
+W	pi5:visual_lab/dac_encode.h	The final colour encoding for the DAC boards, written as a small program for the graphics chip. It reverses each channel's six bits for the reversed board and packs the 18 colour bits onto the Pi's video pins. The show and an on-device test share this one source, which proves the output matches what the desktop used to send.
+W	pi5:visual_lab/display.c	The last step before the picture leaves the Pi. It places each finished frame on the CRT's screen mode and turns every colour into the six-bit codes the resistor DAC board expects. When the program draws straight to the display, the monitor's refresh paces the frames so the picture does not tear.
+W	pi5:visual_lab/link/link_net.c	The Ethernet cable link between the two Raspberry Pis. A background thread owns the connection: it finds the other Pi, reconnects after a drop and keeps the two clocks in step. The drawing code only swaps small messages with it, so a slow or missing partner can never freeze a frame.
+W	pi5:visual_lab/link/link_timeline.c	The show's timeline, shared by both screens. It works out which part of the show is playing at any moment (search tree, RFID, board scan or system tour) and how far into it we are. The second Pi uses it to stay in step with the Pi 5 between messages.
+W	pi5:visual_lab/live/worker.c	The search worker: the handwritten engine in a process of its own, with no graphics, writing what it finds into a session folder. With --search it searches one position: the bot's move in the visitor's game and the talk's stored search. Without it, it plays the old show's game against Stockfish.
+W	pi5:visual_lab/output_map.c	The colour tables for each CRT's DAC board. Every 8-bit colour value goes through the colour curves and becomes the 6-bit level put on that channel's six pins. It also handles the board whose resistors are in reverse order by flipping the bit order.
+W	pi5:visual_lab/pcb/data.c	Reads the circuit board data exported from the team's Altium designs. It loads each board's tracks, arcs, pads, holes and nets, in millimetres. The board drawing and the net highlighting both work from this data.
+W	pi5:visual_lab/pcb/render.c	Draws the imported circuit boards as real 3D geometry: copper, pads, holes and silkscreen. Boards seen from far away are drawn with less detail so the tour stays smooth. No screenshots are used: every board is drawn from its design data.
+W	pi5:visual_lab/tree3d/acquisition_model.c	The schedule of the board scan: which antennas are read when, and what the reader and each tag say. Four chains are read side by side in 20 ms slots, and the exchanges follow the tag's real selection steps. The timing and the tag numbers are a model, not measurements.
+W	pi5:visual_lab/tree3d/chess_models.c	The 3D chess pieces on the scanned board. It loads free downloaded piece models, scales them to one base size and draws them as see-through shells with outlines. The outlines are drawn in one batch on the graphics chip so a full board stays fast.
+W	pi5:visual_lab/tree3d/circuit_model.c	The power board's circuit, for the power stage of the system tour. Part values come from the team's schematic and board files, and it works out things like regulator heat and capacitor droop. It is a teaching model of an ideal circuit, not a simulation of the real chips.
+W	pi5:visual_lab/tree3d/crt_model.c	The 3D model of the CRT monitor in the system tour. It is a downloaded stand-in for our KDS monitor, reshaped so its glass is exactly 4 by 3. A picture from the show can be placed on its screen, so the monitor in the tour lights up.
+W	pi5:visual_lab/tree3d/eval_view.c	Shows how the handwritten engine scores the final position, one term at a time. The numbers are exact, computed from the engine's own piece tables. The animation explains those same terms in about ten seconds.
+W	pi5:visual_lab/tree3d/full_board.c	The board scan scene: the whole chessboard with its 64 antennas, read one after another. It lays the antenna circuit boards out so every antenna sits on one 55 mm grid under its square. The arrangement is for the presentation until the team's enclosure design is final.
+W	pi5:visual_lab/tree3d/live_view.c	Loads each turn's recorded search from disk and prepares it for drawing. The loading runs on its own thread and never touches what is on screen. The next turn is searched and laid out ahead of time, so the show can cut to it without a pause.
+W	pi5:visual_lab/tree3d/main.c	The main program of the Raspberry Pi 5, which drives the main CRT. One program holds three loops, chosen at start: the old show, the play mode and the talk (talk_loop.inc), which share its scenes and drawing passes. It owns the game and the timeline, and sends the presentation state to the Pi 3B+ over Ethernet.
+W	pi5:visual_lab/tree3d/rfid.c	The RFID scene on the big CRT: the magnetic field between a reader antenna and the tag in a chess piece, in 3D. It plays back a field that was computed ahead of time, frame by frame, and draws it as a glowing volume. The camera moves and the labels that explain the field also live here.
+W	pi5:visual_lab/tree3d/rfid_bake.c	Reads the precomputed RFID field. A tool on the development machine works out the field for every frame of the scene ahead of time and stores it in files. This file loads those frames, so the Pi only has to look each one up.
+W	pi5:visual_lab/tree3d/rfid_model.c	The radio conversation between the reader and a tag, as shown on screen. It builds an NFC-A read exchange with its checksums and the signal on the air for each bit. It is an example exchange, not traffic measured from our boards.
+W	pi5:visual_lab/tree3d/rfid_physics.c	The physics behind the RFID scene. It computes the magnetic field of the antenna currents at any point and moment, including the time the field takes to travel. It works in metres, seconds and tesla, so the values are physical field strengths.
+W	pi5:visual_lab/tree3d/rfid_slice.c	A flat cut through the same field model, for the second CRT. The Pi 5 computes it and sends the samples over the cable, and the second Pi only colours them in. If no samples arrive, the second Pi computes the identical cut itself.
+W	pi5:visual_lab/tree3d/search_context.c	The search counters shown beside the tree, such as the score and the positions visited and skipped. They are the search's own statistics, sampled each time a depth was completed. They advance with the flight, so the numbers belong to the part of the tree on screen.
+W	pi5:visual_lab/tree3d/secondary_board.c	The chessboard on the second CRT during the search tree and the board scan. It draws the board, the evaluation and the search statistics in the look of the original chess program, with its piece drawings unchanged. No engine code runs here: everything comes from the Pi 5's messages.
+W	pi5:visual_lab/tree3d/secondary_main.c	The main program of the Raspberry Pi 3B+, which drives the second CRT. It owns no game: it follows the state the Pi 5 sends over the cable, keeps its own clock in step between messages and draws every pixel itself. In the talk it shows the visitor's game or the slide's companion view, as the Pi 5 names it.
+W	pi5:visual_lab/tree3d/secondary_rfid.c	The RFID view on the second CRT: a side-on slice of the field from the same model. It colours the samples the Pi 5 streams, or computes them itself when the stream stays silent. A short pause keeps the last slice, because restarting the local model would cause a visible stall.
+W	pi5:visual_lab/tree3d/secondary_sensor.c	The input board's screen on the second CRT. It shows only what the real board sent, as the Pi 5 read it, and the history this Pi has kept since it started. With no board connected it shows nothing made up and says why.
+W	pi5:visual_lab/tree3d/secondary_system.c	The second CRT's screens for the controller, power and host stages of the system tour. It shows the chessboard controller's view of the scan, the power board's rails and the Pi's view of the board and the VGA output. Parts that are not measured are labelled as modeled on screen.
+W	pi5:visual_lab/tree3d/sensor_history.c	The second Pi's own record of the input board's events. Each message from the Pi 5 carries only the newest events, so this keeps a longer history with each event once. It also marks the events this Pi missed, so gaps are shown honestly.
+W	pi5:visual_lab/tree3d/sensor_live.c	Lights up the input board on the 3D circuit board with what the real board is doing. Each dial step or button press from the board runs as a bright pulse along the copper that carries it. Nothing here is modeled: it only shows what the board reported, in real time.
+W	pi5:visual_lab/tree3d/show.c	Runs the interlude: the Pi 5 keeps the schedule and both Pis draw it. Each Pi draws the title card and its own copy of the video at the time the Pi 5's clock gives. That is why the title and the video appear on both CRTs at the same moment.
+W	pi5:visual_lab/tree3d/show.h	The plan of the interlude that plays between presentation loops, written out at the top of the file. After two loops the screens go black, show the Color Test title card and play one part of the video, and the next interlude plays the rest. The chess game carries on underneath, so the next turn's search tree follows the video.
+W	pi5:visual_lab/tree3d/system_scene.c	The system tour on the big CRT: the camera travels along the real circuit boards in the order the data flows, from the antenna boards to the CRT. The copper and layers come from the real board files. The cabling between boards and the message framing are drawn for the presentation.
+W	pi5:visual_lab/tree3d/tree_geometry.inc	Turns the recorded search into the 3D tree the camera flies through. Every move gets its own slice of its parent's space, and depth always means how many moves ahead the engine is looking. It also chooses which lines to draw when there are more than the Pi can draw in one frame.
+W	pi5:visual_lab/tree3d/tree_show.inc	The segments that follow the flight through the tree. FINAL holds on the position the engine's best line reaches and adds up its score, FLY-BY circles the whole tree, and REPLAY shows a finished depth from above. Which of them play is set in the show's settings file.
+W	pi5:visual_lab/tree3d/vga_signal.c	The VGA signal analysis and the oscilloscope view. It samples rows of the finished frame and works out the voltage and the activity of each DAC pin, colour by colour and bit by bit. During the DAC stage the second CRT draws these samples as a scope trace.
+W	pi5:visual_lab/video.c	Plays a video file inside the show's own frame, on either Pi. An ffmpeg process decodes the file, a reader thread keeps the next few frames ready, and each refresh the frame for the current video time is uploaded. A small shader on the graphics chip turns the decoded frames into RGB colour.
